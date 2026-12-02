@@ -1,127 +1,89 @@
-"""Generate ..\\README.md from the spec so the documentation cannot drift from the model.  Run: python build_docs.py"""
-import os, sys
+"""Generate ..\\README.md.  Run: python build_docs.py
+User-facing only: what it is, the pages, requirements, quick start, known limits, licence.
+Screenshots listed in ..\\docs\\images (PNG, named 01-..., 02-...) are added automatically."""
+import glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from model_spec import TABLES, REL, CHOICES, MERGE_SOURCES
-from model_measures import MEASURES, CALC_COLUMNS
-import build_model as B
+from model_spec import TABLES, MERGE_SOURCES
 
-kind = {'d': 'Dimension', 'f': 'Fact', 'b': 'Bridge'}
+PAGES = [
+    ('Work orders', 'Open, unscheduled and completed work orders, SLA performance, time over or under allocation, and the average engineer day: work, travel and time that is neither.'),
+    ('Sales', 'Pipeline, quotes and win rates, plus the revenue field work brings in by customer and by month.'),
+    ('Job profitability', 'Revenue, cost and margin per job, by work order type and territory, against the margin on the estimate.'),
+    ('Resourcing and skills', 'Utilisation, booked hours, travel share, time off and skills coverage by engineer.'),
+    ('Agreements', 'Active agreements, expiries, planned visits against visits generated, and scheduled invoice value.'),
+    ('Stock and demand', 'What each warehouse holds, and what future work orders will need.'),
+    ('RMA and RTV', 'Returns from customers and to vendors: open value, status and units by product.'),
+]
+
 L = []
 A = L.append
 A('# Field Service Reports for Power BI')
 A('')
-A('A free Power BI model and set of report pages for Microsoft Dynamics 365 Field Service, built only on the standard (out-of-the-box) tables and columns. It is meant as a starting point for anyone who is asked for Field Service reporting and finds there is nothing to start from.')
+A('A free Power BI report for Microsoft Dynamics 365 Field Service, built only on the standard (out-of-the-box) tables and columns. It is a starting point for anyone who is asked for Field Service reporting and finds there is nothing to start from.')
 A('')
+
+shots = sorted(glob.glob(os.path.join(ROOT, 'docs', 'images', '*.png')))
+if shots:
+    A('## Screenshots')
+    A('')
+    for s in shots:
+        stem = os.path.splitext(os.path.basename(s))[0]
+        label = stem.split('-', 1)[-1].replace('-', ' ').capitalize()
+        A(f'![{label}](docs/images/{os.path.basename(s)})')
+        A('')
+
 A('## What you get')
 A('')
-A('- **A tested data model.** 35 tables, 57 relationships and about 100 measures, reading the Dataverse web API. Only the tables and columns the pages need are loaded.')
-A('- **Seven report pages** in a consistent layout with business unit, organisational unit, territory and date slicers: work orders and SLAs, sales, job profitability, resourcing and skills, agreements, stock and demand, and RMA and RTV.')
-A('- **Time from timestamps.** Actual work, travel and break time come from the booking status timestamps, so time over or under allocation is measured, not estimated.')
-A('- **The checks.** Scripts that prove every column exists and is out of the box, that no table has two filter paths, that every DAX reference resolves, and that the figures match the source data.')
+A('- **Seven report pages** in one consistent layout.')
+A('- **Slicers that fit each page:** business unit, organisational unit, territory, customer, warehouse, product, year and month.')
+A('- **Standard tables only.** Your own customisations will not get in the way, and nothing here needs a custom column.')
+A('- **Time from the booking timestamps.** Actual work, travel and break time come from the status timestamps, so time over or under allocation is measured, not estimated.')
 A('')
-A('## Status')
+A('## The pages')
 A('')
-A('Early version. The model has been loaded and the measures evaluated against a Field Service demonstration environment, and the first report page has been reviewed on screen. The other pages pass Microsoft\'s report schemas but have only been seen against a thin demo dataset, so expect rough edges and please open an issue when you find one. SLA, stock, purchase order and return pages need an environment that uses those features.')
+A('| Page | What it shows |')
+A('| --- | --- |')
+for name, what in PAGES:
+    A(f'| {name} | {what} |')
+A('')
+A('## Requirements')
+A('')
+A('- Power BI Desktop, with **Power BI Project (.pbip)** save enabled in Options, Preview features.')
+A('- A Dynamics 365 Field Service environment, and a user who can read the Field Service tables in it.')
+A('- The environment address, for example `yourorg.crm.dynamics.com`.')
 A('')
 A('## Quick start')
 A('')
-A('1. Install Power BI Desktop and enable **Power BI Project (.pbip)** save in Options, Preview features.')
-A('2. Open `FieldServiceReports.pbip`.')
-A('3. In **Transform data**, **Edit parameters**, set `EnvironmentUrl` to your environment, for example `yourorg.crm.dynamics.com`.')
-A('4. Refresh and sign in with an organisational account that can read the Field Service tables.')
+A('1. Open `FieldServiceReports.pbip` in Power BI Desktop.')
+A('2. In **Transform data**, **Edit parameters**, set `EnvironmentUrl` to your environment. A full `https://` address also works.')
+A('3. Refresh and sign in with an organisational account.')
 A('')
-A('The first refresh reads every table, so allow a few minutes on a large environment.')
+A('The first refresh reads every table, so allow a few minutes on a large environment. It reads through the Dataverse web API, so the SQL (TDS) endpoint does not need to be switched on.')
 A('')
-A('## Using the scripts')
+A('## Status')
 A('')
-A('The scripts in `tools` are research and build helpers. The ones that read your environment (`check_columns.py`, `check_odata.py`, `check_integrity.py`, `audit_data.py`) take the environment URL as their first argument, or from the `FS_ENV_URL` variable, and use your Azure CLI sign-in (`az login`). They only read.')
+A('Early version. It has been tested against a Field Service demonstration environment. Some pages need real data to prove them, so expect rough edges and please open an issue when you find one.')
 A('')
-A('To change the model, edit `tools\model_spec.py` (tables and columns) or `tools\model_measures.py` (measures) and run `build_model.py`, then `build_report.py`. Do not edit the generated files by hand.')
+A('Things to know:')
+A('')
+A('- **Labour cost needs pay types.** Field Service costs booking journals from Resource Pay Types. If none are set up, journals cost nothing and job profitability will show no labour cost.')
+A('- **SLA figures need SLA KPI instances.** If your work orders do not use SLAs, those cards stay blank.')
+A('- **Available hours assume a flat 7.5 hour weekday,** less approved time off. They do not read each engineer\'s work hour calendar.')
+A('- **Opportunities and quotes** follow the business unit and customer slicers, not territory, because they carry no territory.')
+A('- **Time over or under allocation** only counts bookings that have work timestamps, so engineers who never change booking status are left out.')
+A('- **Money is in the base currency.**')
+A('')
+A('## Tables read')
+A('')
+srcs = sorted({t['src'] for t in TABLES} | {s for s, _ in MERGE_SOURCES})
+A('The report reads these Dataverse tables and nothing else: ' + ', '.join(f'`{s}`' for s in srcs) + '.')
 A('')
 A('## Licence and notice')
 A('')
 A('MIT. Dynamics 365 and Power BI are Microsoft products. This project is independent and is not affiliated with or endorsed by Microsoft.')
-A('')
-A('## Model reference')
-A('')
-A('Generated by `tools\build_model.py`; do not edit the TMDL by hand.')
-A('')
-A('## Rules')
-A('')
-A('- **Out of the box only.** Standard Dataverse tables and Microsoft `msdyn_` Field Service tables. No `prx3_`, Field Service Starter Kit or other custom columns. `tools\\check_columns.py` proves every table and column exists in a live environment and carries no custom prefix.')
-A('- **Only the tables and columns the pages need.** Everything else is dropped in Power Query.')
-A('- **Our own relationships and measures.** Choice columns are compared by integer value; a label column sits beside each one for display.')
-A('')
-A('## Open the model')
-A('')
-A('1. Open `FieldServiceReports.pbip` in Power BI Desktop (Developer Mode / PBIP preview features on).')
-A('2. Change the `EnvironmentUrl` parameter to your environment, for example `yourorg.crm.dynamics.com` (a full `https://` address also works). Every query reads the Dataverse web API, so the SQL (TDS) endpoint is not needed.')
-A('3. Refresh and sign in with a user that can read the Field Service tables.')
-A('')
-A('## How the model avoids ambiguous filters')
-A('')
-A('- Every relationship to `Date` is **inactive**. Each measure switches on the one it needs with `USERELATIONSHIP`, so one date slicer never filters a table by two different dates.')
-A('- `Booking` to `Work Order` is **inactive**. The business unit, organisational unit and territory slicers reach `Booking` only through `Resource`. Measures about a job (job hours, job cost) switch the link on and cut the resource path with `CROSSFILTER`.')
-A('- RMA and RTV take account, territory and business unit from their work order. The vendor on an RTV is a separate `Vendor` table (the account table role-played).')
-A('- Work orders get an organisational unit from the resource on their latest booking, worked out in Power Query (not a DAX column, which would form a dependency loop with Profitability Band). Unbooked work orders have none.')
-A('- `tools\\check_paths.py` proves no pair of tables has two active filter paths.')
-A('')
-A(f'## Tables ({len(TABLES) + 2})')
-A('')
-A('| Model table | Type | Dataverse source | Columns loaded |')
-A('| --- | --- | --- | --- |')
-for t in TABLES:
-    extra = [n for n, _ in B.DATE_KEYS.get(t['name'], [])] + [n for n, _, _ in B.EXTRA.get(t['name'], [])]
-    cols = ', '.join(f'`{c[1]}`' for c in t['cols'])
-    if extra:
-        cols += '; added in Power Query: ' + ', '.join(f'`{e}`' for e in extra)
-    A(f"| {t['name']} | {kind[t['kind']]} | `{t['src']}` | {cols} |")
-A('| Date | Dimension | calculated | Date, Year, Quarter, Month, Year Month, Day Name, Is Weekday, Is Future |')
-A('| _Measures | Measures | none | holds every measure |')
-A('')
-A('Read only to fold values into another table (nothing is loaded for them):')
-A('')
-for src, cols in MERGE_SOURCES:
-    A(f"- `{src}`: {', '.join(f'`{c}`' for c in cols)}")
-A('')
-A('## Calculated columns')
-A('')
-for tn, cn, dt, expr in CALC_COLUMNS:
-    A(f'- **{tn}[{cn}]** (`{dt}`)')
-A('')
-A(f'## Relationships ({len(REL)})')
-A('')
-A('| From (many) | To (one) | State | Filter |')
-A('| --- | --- | --- | --- |')
-for ft, fc, tt, tc, act, flow in REL:
-    A(f"| {ft}[{fc}] | {tt}[{tc}] | {'Active' if act else 'Inactive'} | {'Both' if flow == 'both' else 'Single'} |")
-A('')
-A(f'## Measures ({len(MEASURES)})')
-A('')
-folder = None
-for f, name, expr, fmt in MEASURES:
-    if f != folder:
-        A(f'### {f}')
-        A('')
-        folder = f
-    A(f'**{name}**')
-    A('')
-    A('```dax')
-    A(expr)
-    A('```')
-    A('')
-A('## Not yet proven')
-A('')
-A('- The model loads and validates with Microsoft\'s tabular library, and every DAX reference resolves (`tools\\lint_dax.py`). It has **not** been opened in Power BI Desktop or refreshed against Dataverse yet, so DAX results and the Dataverse connector\'s column names (lookup columns as GUIDs under their logical names) are unconfirmed.')
-A('- `Available Hours` assumes a flat working day (`Working Day Hours`, default 7.5) on weekdays, less approved time off. It does not read each resource\'s work-hour calendar.')
-A('- Revenue per engineer hour is built for the whole selection only. Attributing a job\'s revenue to the engineers who worked it is not built.')
-A('- Opportunities and quotes are filtered by business unit and account, not by territory (no territory on the opportunity).')
-A('- Timestamps are stored in UTC and used as durations, so time zones do not affect hours worked.')
-A('- Money is in the base currency only.')
-A('- Report pages: only Work orders is built so far (`tools\\build_report.py`, Proximo 3 theme in `StaticResources`). Its files pass the published Microsoft PBIR schemas (`tools\\validate_report.py`), but the schema does not check formatting values, and the page has not been seen rendered. The other pages follow once this one is confirmed.')
-A('- Build order: `build_model.py`, then `build_report.py`, then `build_docs.py`.')
-A('')
-with open(os.path.join(os.path.dirname(HERE), 'README.md'), 'w', encoding='utf-8', newline='\n') as f:
+
+with open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('\n'.join(L) + '\n')
-print('README.md written')
+print('README.md written;', len(shots), 'screenshots')
