@@ -2,6 +2,10 @@
 
 A free Power BI report for Microsoft Dynamics 365 Field Service, built only on the standard (out-of-the-box) tables and columns. It is a starting point for anyone who is asked for Field Service reporting and finds there is nothing to start from.
 
+## Screenshots
+
+![Work orders](docs/images/01-work-orders.png)
+
 ## What you get
 
 - **Seven report pages** in one consistent layout.
