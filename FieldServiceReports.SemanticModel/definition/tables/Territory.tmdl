@@ -1,0 +1,26 @@
+table Territory
+	lineageTag: f0a49554-77be-5ac6-a685-e5190ef81e39
+
+	column 'Territory Id'
+		dataType: string
+		isHidden
+		lineageTag: f6059308-baea-5bbe-93c7-4c830e90c189
+		summarizeBy: none
+		sourceColumn: Territory Id
+
+	column Territory
+		dataType: string
+		lineageTag: 311ef303-2390-573c-9341-570ffb39bbcb
+		summarizeBy: none
+		sourceColumn: Territory
+
+	partition Territory = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "territories?$select=territoryid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"territoryid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"territoryid", "Territory Id"}, {"name", "Territory"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Territory Id", type text}, {"Territory", type text}})
+			in
+			    Typed

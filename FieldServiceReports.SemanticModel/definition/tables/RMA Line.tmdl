@@ -1,0 +1,60 @@
+table 'RMA Line'
+	lineageTag: 2f737e6b-9f0a-56ef-828b-468f833831a2
+
+	column 'RMA Line Id'
+		dataType: string
+		isHidden
+		lineageTag: 91959982-f78b-5970-8ff1-1ab32d51e9fa
+		summarizeBy: none
+		sourceColumn: RMA Line Id
+
+	column 'RMA Id'
+		dataType: string
+		isHidden
+		lineageTag: 9a5d0ca7-efa3-57ae-b6fa-60a399c11dd4
+		summarizeBy: none
+		sourceColumn: RMA Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: 06685c1c-b8f6-53ab-83d3-4d721a7931f2
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Quantity To Return'
+		dataType: double
+		lineageTag: 8952056a-683c-555f-84f1-17856db33a73
+		summarizeBy: none
+		sourceColumn: Quantity To Return
+
+	column 'Quantity Received'
+		dataType: double
+		lineageTag: 4524e749-4c43-5681-ab65-fcb471180167
+		summarizeBy: none
+		sourceColumn: Quantity Received
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 0c39738b-53f8-5e0d-a024-3687d44d5554
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Warehouse Id'
+		dataType: string
+		isHidden
+		lineageTag: ad922182-3c6e-527f-83d1-2a732ff6210e
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	partition 'RMA Line' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_rmaproducts?$select=msdyn_rmaproductid,_msdyn_rma_value,_msdyn_product_value,msdyn_quantitytoreturn,msdyn_qtyreceived,msdyn_totalamount,_msdyn_returntowarehouse_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_rmaproductid", "_msdyn_rma_value", "_msdyn_product_value", "msdyn_quantitytoreturn", "msdyn_qtyreceived", "msdyn_totalamount", "_msdyn_returntowarehouse_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_rmaproductid", "RMA Line Id"}, {"_msdyn_rma_value", "RMA Id"}, {"_msdyn_product_value", "Product Id"}, {"msdyn_quantitytoreturn", "Quantity To Return"}, {"msdyn_qtyreceived", "Quantity Received"}, {"msdyn_totalamount", "Total Amount"}, {"_msdyn_returntowarehouse_value", "Warehouse Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"RMA Line Id", type text}, {"RMA Id", type text}, {"Product Id", type text}, {"Quantity To Return", type number}, {"Quantity Received", type number}, {"Total Amount", Currency.Type}, {"Warehouse Id", type text}})
+			in
+			    Typed

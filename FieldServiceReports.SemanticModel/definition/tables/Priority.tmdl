@@ -1,0 +1,26 @@
+table Priority
+	lineageTag: e815204e-ee62-5949-bd45-059992fd2dd3
+
+	column 'Priority Id'
+		dataType: string
+		isHidden
+		lineageTag: 9507d510-2f83-50ca-ab4b-fc2786bee6a1
+		summarizeBy: none
+		sourceColumn: Priority Id
+
+	column Priority
+		dataType: string
+		lineageTag: 3d483733-9b36-5932-9045-6eb7c8506664
+		summarizeBy: none
+		sourceColumn: Priority
+
+	partition Priority = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_priorities?$select=msdyn_priorityid,msdyn_name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_priorityid", "msdyn_name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_priorityid", "Priority Id"}, {"msdyn_name", "Priority"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Priority Id", type text}, {"Priority", type text}})
+			in
+			    Typed

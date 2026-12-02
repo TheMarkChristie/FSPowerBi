@@ -1,0 +1,510 @@
+table _Measures
+	lineageTag: e8b8a43b-2116-5038-9098-45c73377ff6a
+
+	measure 'Work Orders' = CALCULATE(COUNTROWS('Work Order'), USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: 1d6f422a-4313-5cff-949e-cda2cd3afa55
+
+	measure 'Open Work Orders' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[System Status] IN {690970000, 690970001, 690970002}, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: 548fbda5-df9b-550d-9bfb-834003d16159
+
+	measure 'Unscheduled Work Orders' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[System Status] = 690970000, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: c14bbb16-576c-5ca4-b79c-c1faf75276e8
+
+	measure 'Completed Work Orders' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: 0278a7c6-f04b-5012-8e92-6d944892d557
+
+	measure 'First Time Fix %' = DIVIDE(CALCULATE([Completed Work Orders], 'Work Order'[Has Follow Up] = FALSE()), [Completed Work Orders])
+		formatString: 0.0%
+		displayFolder: 1 Work Orders
+		lineageTag: b9443f1e-71c6-5d4a-bc40-a051a4b9a573
+
+	measure 'Avg Hours To First Arrival' = CALCULATE(AVERAGEX(FILTER('Work Order', NOT ISBLANK('Work Order'[First Arrived On])), DATEDIFF('Work Order'[Created On], 'Work Order'[First Arrived On], MINUTE) / 60), USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: 0.0" h"
+		displayFolder: 1 Work Orders
+		lineageTag: ec15cb8d-749b-5872-94b5-4bc0cc4e4fd1
+
+	measure 'Promised Window Met %' =
+			VAR Done =
+			    CALCULATETABLE(
+			        FILTER('Work Order', NOT ISBLANK('Work Order'[Time To Promised]) && 'Work Order'[System Status] IN {690970003, 690970004}),
+			        USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Done, 'Work Order'[Completed On] <= 'Work Order'[Time To Promised])), COUNTROWS(Done))
+		formatString: 0.0%
+		displayFolder: 1 Work Orders
+		lineageTag: 4784cf40-3b13-523f-a68c-110809ec3af4
+
+	measure 'SLA Resolution Met %' = DIVIDE(CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Resolution KPI Status] = 4, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date])), CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Resolution KPI Status] IN {1, 4}, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date])))
+		formatString: 0.0%
+		displayFolder: 1 Work Orders
+		lineageTag: 2b9725b2-1ef0-59c9-87d7-1e92390636e7
+
+	measure 'SLA Resolution Breached' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Resolution KPI Status] = 1, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: 31d93d1d-97d5-550c-9ab9-aa9b133e4c68
+
+	measure 'SLA Resolution At Risk' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Resolution KPI Status] = 2, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: 72a49c82-6982-5967-a66b-d7dae35916c9
+
+	measure 'SLA Arrival Met %' = DIVIDE(CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Arrival KPI Status] = 4, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date])), CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Arrival KPI Status] IN {1, 4}, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date])))
+		formatString: 0.0%
+		displayFolder: 1 Work Orders
+		lineageTag: a77dee13-862e-5ea0-9506-246e6be76080
+
+	measure 'SLA Arrival Breached' = CALCULATE(COUNTROWS('Work Order'), 'Work Order'[Arrival KPI Status] = 1, USERELATIONSHIP('Work Order'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Work Orders
+		lineageTag: bc788379-b03d-5255-a572-29ca6b67b22c
+
+	measure 'Job Booked Hours' = CALCULATE(DIVIDE(SUM('Booking'[Duration]), 60), USERELATIONSHIP('Booking'[Work Order Id], 'Work Order'[Work Order Id]), CROSSFILTER('Booking'[Resource Id], 'Resource'[Resource Id], NONE), USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]), 'Booking'[Is Completed] = TRUE(), 'Booking'[Has Work Time] = TRUE())
+		formatString: 0.00" h"
+		displayFolder: 1 Work Orders
+		lineageTag: 4d85f2fe-1964-5b3b-a6dc-67b272f82d2f
+
+	measure 'Job Work Hours' = CALCULATE(DIVIDE(CALCULATE(SUM('Booking Timestamp'[Segment Minutes]), 'Booking Timestamp'[Timestamp Status] = 690970003), 60), USERELATIONSHIP('Booking'[Work Order Id], 'Work Order'[Work Order Id]), CROSSFILTER('Booking'[Resource Id], 'Resource'[Resource Id], NONE), USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]), 'Booking'[Is Completed] = TRUE(), 'Booking'[Has Work Time] = TRUE())
+		formatString: 0.00" h"
+		displayFolder: 1 Work Orders
+		lineageTag: 5f4715d7-a8af-5470-a9b0-fa709144a361
+
+	measure 'Time v Allocation %' = DIVIDE([Job Work Hours] - [Job Booked Hours], [Job Booked Hours])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Work Orders
+		lineageTag: 66e688de-56f3-5b84-a73e-71fef615e287
+
+	measure 'Working Day Hours' = 7.5
+		formatString: 0.00
+		displayFolder: 2 Resourcing
+		lineageTag: 6f0ce8dc-c291-59a7-95a5-0221f8d8952a
+
+	measure 'Working Days' =
+			VAR FirstDay = CALCULATE(MIN('Booking'[Start Date]), ALL('Booking'))
+			VAR LastDay = CALCULATE(MAX('Booking'[Start Date]), ALL('Booking'))
+			RETURN
+			    CALCULATE(COUNTROWS('Date'), 'Date'[Is Weekday] = TRUE(), 'Date'[Date] >= FirstDay, 'Date'[Date] <= MIN(TODAY(), LastDay))
+		formatString: #,0
+		displayFolder: 2 Resourcing
+		lineageTag: af8b75da-1915-5674-a5fa-eb9a4d5bfea7
+
+	measure Engineers = CALCULATE(DISTINCTCOUNT('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Resourcing
+		lineageTag: e8eedf20-250e-5957-a4b3-bbe5e8a5bbc0
+
+	measure Bookings = CALCULATE(COUNTROWS('Booking'), USERELATIONSHIP('Booking'[Start Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 2 Resourcing
+		lineageTag: 2e8e6d3f-5978-56d6-8263-7e0d45066c7e
+
+	measure 'Booked Hours' = CALCULATE(DIVIDE(SUM('Booking'[Duration]), 60), USERELATIONSHIP('Booking'[Start Date], 'Date'[Date]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: c42f47e9-2dc4-5afb-8ac6-e86f10172810
+
+	measure 'Work Order Hours' = CALCULATE(DIVIDE(CALCULATE(SUM('Booking Timestamp'[Segment Minutes]), 'Booking Timestamp'[Timestamp Status] = 690970003), 60), USERELATIONSHIP('Booking'[Start Date], 'Date'[Date]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 3e5f5973-5863-560d-885f-3800d56e518a
+
+	measure 'Travel Hours' = CALCULATE(DIVIDE(CALCULATE(SUM('Booking Timestamp'[Segment Minutes]), 'Booking Timestamp'[Timestamp Status] = 690970001), 60), USERELATIONSHIP('Booking'[Start Date], 'Date'[Date]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 294533a9-b139-58ab-9561-6441c40f4b38
+
+	measure 'Break Hours' = CALCULATE(DIVIDE(CALCULATE(SUM('Booking Timestamp'[Segment Minutes]), 'Booking Timestamp'[Timestamp Status] = 690970002), 60), USERELATIONSHIP('Booking'[Start Date], 'Date'[Date]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: be1a206e-a9d7-5d30-82a8-cfe683b8d962
+
+	measure 'Time Off Hours' = CALCULATE(DIVIDE(SUM('Time Off'[Duration]), 60), USERELATIONSHIP('Time Off'[Start Date], 'Date'[Date]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 5c6eee05-aa11-56ec-9459-a24c5e5f7e6f
+
+	measure 'Available Hours' = SUMX(CALCULATETABLE(VALUES('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE()), MAX(0, [Working Days] * [Working Day Hours] - [Time Off Hours]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 39d93a8d-248a-540d-b76d-3e7fe7b99e1e
+
+	measure 'Utilisation %' = DIVIDE([Work Order Hours], [Available Hours])
+		formatString: 0.0%
+		displayFolder: 2 Resourcing
+		lineageTag: d8ff1672-2849-553d-829c-fe44c33f7154
+
+	measure 'Travel Share %' = DIVIDE([Travel Hours], [Work Order Hours] + [Travel Hours])
+		formatString: 0.0%
+		displayFolder: 2 Resourcing
+		lineageTag: 0db9687b-5f8e-5c54-930f-51e0eff2b336
+
+	measure 'Non-Working Hours' = [Available Hours] - [Work Order Hours] - [Travel Hours]
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: c262927e-49e1-5b6f-96d4-cb5e47f40d52
+
+	measure 'Avg Work Per Engineer Per Day' = AVERAGEX(CALCULATETABLE(VALUES('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE()), DIVIDE([Work Order Hours], [Working Days]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 26105206-d7da-5891-8108-24dd7f0a9f02
+
+	measure 'Avg Travel Per Engineer Per Day' = AVERAGEX(CALCULATETABLE(VALUES('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE()), DIVIDE([Travel Hours], [Working Days]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: dcbba277-1837-5abe-9fd8-e26a578bec5f
+
+	measure 'Avg Non-Working Per Engineer Per Day' = AVERAGEX(CALCULATETABLE(VALUES('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE()), DIVIDE([Non-Working Hours], [Working Days]))
+		formatString: 0.00" h"
+		displayFolder: 2 Resourcing
+		lineageTag: 6542719a-44e8-5dfe-b617-01ae27901fc9
+
+	measure 'Avg Utilisation Per Engineer' = AVERAGEX(CALCULATETABLE(VALUES('Resource'[Resource Id]), 'Resource'[Is Engineer] = TRUE()), [Utilisation %])
+		formatString: 0.0%
+		displayFolder: 2 Resourcing
+		lineageTag: 68e59872-1c96-5f58-96b8-0b913cfb8d2b
+
+	measure 'Resources With Skill' = DISTINCTCOUNT('Resource Skill'[Resource Id])
+		formatString: #,0
+		displayFolder: 2 Resourcing
+		lineageTag: 18eb446f-ca64-5d1b-a36c-f86b9cfd71a7
+
+	measure 'Avg Proficiency' = AVERAGEX('Resource Skill', RELATED('Rating Value'[Proficiency Level]))
+		formatString: 0.0
+		displayFolder: 2 Resourcing
+		lineageTag: a9d84e4e-a730-518b-9a92-cc7bf224c0fc
+
+	measure Agreements = COUNTROWS('Agreement')
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: ea0137fb-88d2-5512-8d24-5ebc0cf66d40
+
+	measure 'Active Agreements' = CALCULATE(COUNTROWS('Agreement'), 'Agreement'[System Status] = 690970001)
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: 8958e1fa-ad6e-51d2-b76f-c6531ae6329e
+
+	measure 'Expiring In 90 Days' = CALCULATE(COUNTROWS('Agreement'), 'Agreement'[System Status] = 690970001, 'Agreement'[End Date] >= TODAY(), 'Agreement'[End Date] <= TODAY() + 90)
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: 5be853eb-5067-5275-a849-ae2dcb73e3fc
+
+	measure 'Cancelled %' = DIVIDE(CALCULATE(COUNTROWS('Agreement'), 'Agreement'[System Status] = 690970003), COUNTROWS('Agreement'))
+		formatString: 0.0%
+		displayFolder: 3 Agreements
+		lineageTag: 0de5f3cb-98dc-503b-b748-2cb66f3a7a61
+
+	measure 'Scheduled Invoice Value' = CALCULATE(SUM('Agreement Invoice Date'[Invoice Value]), USERELATIONSHIP('Agreement Invoice Date'[Invoice Date Key], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 3 Agreements
+		lineageTag: 749949fb-d12e-59d8-92af-ac72dbb6c0fd
+
+	measure 'Annual Contract Value' = CALCULATE(SUM('Agreement Invoice Date'[Invoice Value]), 'Agreement'[System Status] = 690970001, 'Agreement Invoice Date'[Invoice Date] >= TODAY(), 'Agreement Invoice Date'[Invoice Date] < EDATE(TODAY(), 12))
+		formatString: "£"#,0
+		displayFolder: 3 Agreements
+		lineageTag: 1ae9a363-1642-56cb-a119-c28abf4ad752
+
+	measure 'Visits Due To Date' = CALCULATE(COUNTROWS('Agreement Visit'), 'Agreement Visit'[Visit Status] <> 690970002, 'Agreement Visit'[Visit Date] <= TODAY(), USERELATIONSHIP('Agreement Visit'[Visit Date Key], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: e53b91a8-3147-5be6-822f-173f83604e40
+
+	measure 'Visits Processed' = CALCULATE(COUNTROWS('Agreement Visit'), 'Agreement Visit'[Visit Status] = 690970001, 'Agreement Visit'[Visit Date] <= TODAY(), USERELATIONSHIP('Agreement Visit'[Visit Date Key], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: a0a7cab3-f58e-5b6f-acfc-066cfcc64a0b
+
+	measure 'Visits On Time %' = DIVIDE([Visits Processed], [Visits Due To Date])
+		formatString: 0.0%
+		displayFolder: 3 Agreements
+		lineageTag: ebb37feb-8c3f-5b9f-8273-c3b3d25971a9
+
+	measure 'Visits Next 30 Days' = CALCULATE(COUNTROWS('Agreement Visit'), 'Agreement Visit'[Visit Status] = 690970000, 'Agreement Visit'[Visit Date] >= TODAY(), 'Agreement Visit'[Visit Date] <= TODAY() + 30)
+		formatString: #,0
+		displayFolder: 3 Agreements
+		lineageTag: a825ac65-e118-5396-bf7a-02690b4f8353
+
+	measure Opportunities = COUNTROWS('Opportunity')
+		formatString: #,0
+		displayFolder: 4 Sales
+		lineageTag: a0e94daf-05a8-5afe-bebc-c880510c7fca
+
+	measure 'Open Opportunities' = CALCULATE(COUNTROWS('Opportunity'), 'Opportunity'[State] = 0, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 4 Sales
+		lineageTag: 003131a7-9288-5994-a89b-7359cfa985fb
+
+	measure 'Open Pipeline' = CALCULATE(SUM('Opportunity'[Estimated Value]), 'Opportunity'[State] = 0, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 4 Sales
+		lineageTag: d789f31e-5876-52de-aec8-966fe6214b0f
+
+	measure 'Won Value' = CALCULATE(SUM('Opportunity'[Actual Value]), 'Opportunity'[State] = 1, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 4 Sales
+		lineageTag: ef463566-cb80-552a-8c8e-acbcab7784c8
+
+	measure 'Lost Value' = CALCULATE(SUM('Opportunity'[Estimated Value]), 'Opportunity'[State] = 2, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 4 Sales
+		lineageTag: e0270a60-0046-5f1e-8da5-9d06c3f5462e
+
+	measure 'Won Opportunities' = CALCULATE(COUNTROWS('Opportunity'), 'Opportunity'[State] = 1, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 4 Sales
+		lineageTag: f457d38a-117f-50d4-8872-6bd8e56fbb73
+
+	measure 'Lost Opportunities' = CALCULATE(COUNTROWS('Opportunity'), 'Opportunity'[State] = 2, USERELATIONSHIP('Opportunity'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 4 Sales
+		lineageTag: ba4d6a1e-667b-5064-8c5e-3f4c24a8a94b
+
+	measure 'Opportunity Win Rate' = DIVIDE([Won Opportunities], [Won Opportunities] + [Lost Opportunities])
+		formatString: 0.0%
+		displayFolder: 4 Sales
+		lineageTag: 2325e09d-3dc7-5c01-bebc-5312b9a6825c
+
+	measure Quotes = CALCULATE(COUNTROWS('Quote'), USERELATIONSHIP('Quote'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 4 Sales
+		lineageTag: 9db2376c-8bb4-5dc4-88bd-4f34ca197352
+
+	measure 'Quoted Value' = CALCULATE(SUM('Quote'[Total Amount]), USERELATIONSHIP('Quote'[Created Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 4 Sales
+		lineageTag: 1219522e-7024-5fc1-ade9-e83dbbdd0f93
+
+	measure 'Quote Win Rate' = DIVIDE(CALCULATE(SUM('Quote'[Total Amount]), 'Quote'[State] = 2, USERELATIONSHIP('Quote'[Created Date], 'Date'[Date])), CALCULATE(SUM('Quote'[Total Amount]), 'Quote'[Status Reason] IN {4, 5}, USERELATIONSHIP('Quote'[Created Date], 'Date'[Date])))
+		formatString: 0.0%
+		displayFolder: 4 Sales
+		lineageTag: c8461027-74ee-516e-8016-492209383b95
+
+	measure 'Avg Work Order Value' = DIVIDE([Revenue], [Completed Work Orders])
+		formatString: "£"#,0.00
+		displayFolder: 4 Sales
+		lineageTag: cac966a5-c876-5491-b5c6-18c6ddcb148e
+
+	measure Revenue = CALCULATE(SUM('Work Order Product'[Total Amount]), 'Work Order Product'[Line Status] = 690970001, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date])) + CALCULATE(SUM('Work Order Service'[Total Amount]), 'Work Order Service'[Line Status] = 690970001, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 33cbc255-2974-58fa-bdc5-a75f1ccbd556
+
+	measure 'Labour Cost' = CALCULATE(SUM('Booking Journal'[Total Cost]), 'Booking Journal'[Journal Type] IN {690970000, 690970003}, USERELATIONSHIP('Booking'[Work Order Id], 'Work Order'[Work Order Id]), CROSSFILTER('Booking'[Resource Id], 'Resource'[Resource Id], NONE), 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 23cfdc8d-1cb3-57b1-bc73-bcbbd219ed18
+
+	measure 'Travel Cost' = CALCULATE(SUM('Booking Journal'[Total Cost]), 'Booking Journal'[Journal Type] = 690970002, USERELATIONSHIP('Booking'[Work Order Id], 'Work Order'[Work Order Id]), CROSSFILTER('Booking'[Resource Id], 'Resource'[Resource Id], NONE), 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 8eda14d7-7230-5c26-a843-c6f5bd8250bc
+
+	measure 'Parts Cost' = CALCULATE(SUM('Work Order Product'[Total Cost]), 'Work Order Product'[Line Status] = 690970001, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 0e916526-7c6d-5620-9813-d8b33e301bda
+
+	measure 'Include Service Line Cost' = 0
+		formatString: 0
+		displayFolder: 5 Profitability
+		lineageTag: 932c9036-15ee-573a-926c-2a34ca9e747d
+
+	measure 'Other Service Cost' = [Include Service Line Cost] * CALCULATE(SUM('Work Order Service'[Total Cost]), 'Work Order Service'[Line Status] = 690970001, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 0055f7de-42ef-5b28-8569-c12f6b83a988
+
+	measure 'Total Cost' = [Labour Cost] + [Travel Cost] + [Parts Cost] + [Other Service Cost]
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 56a315e6-c6dd-5c9f-8c98-3e1e0b437f88
+
+	measure 'Gross Profit' = [Revenue] - [Total Cost]
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 6c58c563-af19-5cb2-a731-bc86782d72e3
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Revenue])
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: c0574809-852c-5814-9202-4a06b64040dd
+
+	measure 'Estimated Revenue' = CALCULATE(SUM('Work Order Product'[Estimate Total Amount]), 'Work Order Product'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date])) + CALCULATE(SUM('Work Order Service'[Estimate Total Amount]), 'Work Order Service'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 5f912c5b-9b12-5752-a745-5a488e9b2c95
+
+	measure 'Estimated Cost' = CALCULATE(SUM('Work Order Product'[Estimate Total Cost]), 'Work Order Product'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date])) + CALCULATE(SUM('Work Order Service'[Estimate Total Cost]), 'Work Order Service'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970003, 690970004}, USERELATIONSHIP('Work Order'[Completed Date], 'Date'[Date]))
+		formatString: "£"#,0
+		displayFolder: 5 Profitability
+		lineageTag: 9bbce458-d1fe-5083-8313-b17b21a4c8da
+
+	measure 'Estimated Margin %' = DIVIDE([Estimated Revenue] - [Estimated Cost], [Estimated Revenue])
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: c354021b-e27c-5c74-953e-845531e35e79
+
+	measure 'Margin v Estimate (pts)' = ([Gross Margin %] - [Estimated Margin %]) * 100
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 5 Profitability
+		lineageTag: 0632dac5-fbed-5ef0-b50f-fdd3ecf25f0d
+
+	measure 'Margin Target' = 0.35
+		formatString: 0%
+		displayFolder: 5 Profitability
+		lineageTag: fdf65afe-6d4c-563a-b4c4-a1647443f8cf
+
+	measure 'Job Profitability %' =
+			VAR r = [Revenue]
+			RETURN IF(ISBLANK(r) || r = 0, BLANK(), DIVIDE([Gross Profit], r))
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: 506a5297-62af-5266-95aa-8e339ceca7f9
+
+	measure 'Jobs With Revenue' = COUNTROWS(FILTER(VALUES('Work Order'[Work Order Id]), NOT ISBLANK([Job Profitability %])))
+		formatString: #,0
+		displayFolder: 5 Profitability
+		lineageTag: 4ab2c54e-ba22-52ba-8573-00335b060857
+
+	measure 'Avg Job Profitability %' = AVERAGEX(FILTER(VALUES('Work Order'[Work Order Id]), NOT ISBLANK([Job Profitability %])), [Job Profitability %])
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: e698cea6-8d07-5db2-a74f-0d3cd30f5a57
+
+	measure 'Jobs On Target %' = DIVIDE(COUNTROWS(FILTER(VALUES('Work Order'[Work Order Id]), NOT ISBLANK([Job Profitability %]) && [Job Profitability %] >= [Margin Target])), [Jobs With Revenue])
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: d2f26455-3f1b-580e-ba2b-dba0a97134e3
+
+	measure 'Loss Making Jobs' = COUNTROWS(FILTER(VALUES('Work Order'[Work Order Id]), NOT ISBLANK([Job Profitability %]) && [Job Profitability %] < 0))
+		formatString: #,0
+		displayFolder: 5 Profitability
+		lineageTag: 6762dfa3-b2fb-5a82-aa80-189aa942c0f9
+
+	measure 'Loss Making Jobs %' = DIVIDE([Loss Making Jobs], [Jobs With Revenue])
+		formatString: 0.0%
+		displayFolder: 5 Profitability
+		lineageTag: cd68ac19-8fb8-5c7c-9dbe-84d269d52165
+
+	measure 'Revenue Per Engineer Hour' = DIVIDE([Revenue], [Work Order Hours] + [Travel Hours])
+		formatString: "£"#,0.00
+		displayFolder: 5 Profitability
+		lineageTag: 5ecefe67-d285-52ee-8f19-2dcbf3756781
+
+	measure 'Units On Hand' = SUM('Stock'[Qty On Hand])
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: e1ae8d06-bf8e-5380-ba4d-f376905c53fe
+
+	measure 'Units Allocated' = SUM('Stock'[Qty Allocated])
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: bc4f44a3-81ee-587c-87c4-3c6c38176991
+
+	measure 'Units Available' = SUM('Stock'[Qty Available])
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: 6504d9a3-e036-5168-a6e7-7b462bc904fd
+
+	measure 'Units On Order' = SUM('Stock'[Qty On Order])
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: e5c9f685-bfc0-56b0-b01a-732240b02ecc
+
+	measure 'Stock Value' = SUMX('Stock', 'Stock'[Qty On Hand] * RELATED('Product'[Current Cost]))
+		formatString: "£"#,0
+		displayFolder: 6 Stock
+		lineageTag: c7292ffc-f8ec-5b5d-b5f6-55b9e04bfacc
+
+	measure 'Units Pending Delivery' = CALCULATE(SUM('Purchase Order Line'[Quantity]), 'Purchase Order Line'[Item Status] = 690970000)
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: 58f5081a-7a73-545c-b6b1-84093d4c5a2f
+
+	measure 'Units Needed' = CALCULATE(SUM('Work Order Product'[Estimate Quantity]), 'Work Order Product'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970000, 690970001, 690970002}, USERELATIONSHIP('Work Order'[Promised Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: 143f9139-80bc-5559-a297-60a9fd18995e
+
+	measure 'Work Orders Needing Parts' = CALCULATE(DISTINCTCOUNT('Work Order Product'[Work Order Id]), 'Work Order Product'[Line Status] = 690970000, 'Work Order'[System Status] IN {690970000, 690970001, 690970002}, USERELATIONSHIP('Work Order'[Promised Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 6 Stock
+		lineageTag: aec2a33b-2cbb-5f1b-aa6b-d88d866c65d1
+
+	measure 'Stock Cover' = DIVIDE([Units Available] + [Units Pending Delivery], [Units Needed])
+		formatString: 0.0"x"
+		displayFolder: 6 Stock
+		lineageTag: 8f5e8b9b-133e-5706-86b6-5ed52f22d634
+
+	measure RMAs = CALCULATE(COUNTROWS('RMA'), USERELATIONSHIP('RMA'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 92220f0f-2b4b-5c09-9f6a-2c86e1bb1c43
+
+	measure 'Open RMAs' = CALCULATE(COUNTROWS('RMA'), 'RMA'[System Status] = 690970000)
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: e1995088-00c6-561b-bf92-e0e0ab2ea312
+
+	measure 'Open RMA Value' = CALCULATE(SUM('RMA'[Total Amount]), 'RMA'[System Status] = 690970000)
+		formatString: "£"#,0
+		displayFolder: 7 Returns
+		lineageTag: d7bd152e-ac39-5ac9-b386-cfa42cf6bf63
+
+	measure 'RMA Units To Return' = SUM('RMA Line'[Quantity To Return])
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 6a7ff02d-967d-5340-bbdb-dcd403c0fa91
+
+	measure 'RMA Units Received' = SUM('RMA Line'[Quantity Received])
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 7dab2509-5940-5fd8-a368-a4cb1a011bbd
+
+	measure 'Avg Days RMA To Receipt' = AVERAGEX(FILTER('RMA', NOT ISBLANK('RMA'[Date Received]) && NOT ISBLANK('RMA'[Date Requested])), DATEDIFF('RMA'[Date Requested], 'RMA'[Date Received], DAY))
+		formatString: 0.0" d"
+		displayFolder: 7 Returns
+		lineageTag: 1f2325fe-5a76-58d4-9528-345457dc6901
+
+	measure RTVs = CALCULATE(COUNTROWS('RTV'), USERELATIONSHIP('RTV'[Created Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 8abaee46-dd22-578a-9f61-9a306f50cbfd
+
+	measure 'Open RTVs' = CALCULATE(COUNTROWS('RTV'), 'RTV'[System Status] IN {690970000, 690970001, 690970002})
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 0b0b436f-9e77-5466-9fad-658b62b21604
+
+	measure 'Open RTV Value' = CALCULATE(SUM('RTV'[Total Amount]), 'RTV'[System Status] IN {690970000, 690970001, 690970002})
+		formatString: "£"#,0
+		displayFolder: 7 Returns
+		lineageTag: fa25cc5c-c80f-5469-a13b-a2686937e9be
+
+	measure 'RTV Units' = SUM('RTV Line'[Quantity])
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 5eb1246f-466a-5053-90db-28e594363b24
+
+	measure 'RTVs Shipped Over 14 Days' = CALCULATE(COUNTROWS('RTV'), 'RTV'[System Status] = 690970002, 'RTV'[Return Date] <= TODAY() - 14)
+		formatString: #,0
+		displayFolder: 7 Returns
+		lineageTag: 6fb6cecb-0fe7-56fa-a098-9863ddcc19ce
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 09cececb-1ffc-5998-9932-72c6b616cdd0
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = Int64.Type], {})

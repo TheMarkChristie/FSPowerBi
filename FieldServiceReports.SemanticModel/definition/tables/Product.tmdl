@@ -1,0 +1,39 @@
+table Product
+	lineageTag: 725f68a8-0bad-5b1a-80cc-3f8fc0c742c0
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: 7a729b56-fcf8-53de-a66d-1a83587a2118
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column Product
+		dataType: string
+		lineageTag: a41f58b8-27b1-57dd-ada9-223775a5b173
+		summarizeBy: none
+		sourceColumn: Product
+
+	column 'Product Number'
+		dataType: string
+		lineageTag: 2d85040f-9805-50ea-bbd6-e820425dc82b
+		summarizeBy: none
+		sourceColumn: Product Number
+
+	column 'Current Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: f8e58417-57e6-57b9-bb31-d00848b6caaa
+		summarizeBy: none
+		sourceColumn: Current Cost
+
+	partition Product = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "products?$select=productid,name,productnumber,currentcost", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"productid", "name", "productnumber", "currentcost"}),
+			    Renamed = Table.RenameColumns(Selected, {{"productid", "Product Id"}, {"name", "Product"}, {"productnumber", "Product Number"}, {"currentcost", "Current Cost"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Product Id", type text}, {"Product", type text}, {"Product Number", type text}, {"Current Cost", Currency.Type}})
+			in
+			    Typed

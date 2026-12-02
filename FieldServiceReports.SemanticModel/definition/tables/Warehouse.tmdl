@@ -1,0 +1,26 @@
+table Warehouse
+	lineageTag: fddf29e6-f9d5-511d-bfcb-d80ea6c08c07
+
+	column 'Warehouse Id'
+		dataType: string
+		isHidden
+		lineageTag: b33c16b1-4eae-567f-827b-5768efacff94
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column Warehouse
+		dataType: string
+		lineageTag: cd916a21-1dd7-5763-9604-ef455327961a
+		summarizeBy: none
+		sourceColumn: Warehouse
+
+	partition Warehouse = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_warehouses?$select=msdyn_warehouseid,msdyn_name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_warehouseid", "msdyn_name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_warehouseid", "Warehouse Id"}, {"msdyn_name", "Warehouse"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Warehouse Id", type text}, {"Warehouse", type text}})
+			in
+			    Typed

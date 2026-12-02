@@ -1,0 +1,26 @@
+table 'Booking Status'
+	lineageTag: 311d1aed-7a39-5239-ba69-b656e69cc617
+
+	column 'Booking Status Id'
+		dataType: string
+		isHidden
+		lineageTag: 7ef8ee3f-d535-53b8-8ada-f241059e77ff
+		summarizeBy: none
+		sourceColumn: Booking Status Id
+
+	column 'Booking Status'
+		dataType: string
+		lineageTag: ef9cc93a-22f5-5009-872e-d2f84e49e1f7
+		summarizeBy: none
+		sourceColumn: Booking Status
+
+	partition 'Booking Status' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "bookingstatuses?$select=bookingstatusid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"bookingstatusid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"bookingstatusid", "Booking Status Id"}, {"name", "Booking Status"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Booking Status Id", type text}, {"Booking Status", type text}})
+			in
+			    Typed

@@ -1,0 +1,26 @@
+table Vendor
+	lineageTag: ebfed3d6-267d-5826-b607-82e9f3e30aa7
+
+	column 'Vendor Id'
+		dataType: string
+		isHidden
+		lineageTag: d9dae36d-0ec5-5c7e-81b7-1d49bd88b086
+		summarizeBy: none
+		sourceColumn: Vendor Id
+
+	column Vendor
+		dataType: string
+		lineageTag: ec8845fc-a306-546b-9932-3f3be8c6926f
+		summarizeBy: none
+		sourceColumn: Vendor
+
+	partition Vendor = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "accounts?$select=accountid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"accountid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"accountid", "Vendor Id"}, {"name", "Vendor"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Vendor Id", type text}, {"Vendor", type text}})
+			in
+			    Typed

@@ -1,0 +1,26 @@
+table 'Work Order Type'
+	lineageTag: 407fa393-f7d3-5108-a3eb-5c207c5b0ae4
+
+	column 'Work Order Type Id'
+		dataType: string
+		isHidden
+		lineageTag: 2d7dcf8e-822e-5247-8300-0a6cc21bafb1
+		summarizeBy: none
+		sourceColumn: Work Order Type Id
+
+	column 'Work Order Type'
+		dataType: string
+		lineageTag: 2cc81242-e2a2-530b-aa11-ba06d0f46aa8
+		summarizeBy: none
+		sourceColumn: Work Order Type
+
+	partition 'Work Order Type' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_workordertypes?$select=msdyn_workordertypeid,msdyn_name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_workordertypeid", "msdyn_name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_workordertypeid", "Work Order Type Id"}, {"msdyn_name", "Work Order Type"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Work Order Type Id", type text}, {"Work Order Type", type text}})
+			in
+			    Typed

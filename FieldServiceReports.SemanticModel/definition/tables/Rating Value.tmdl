@@ -1,0 +1,32 @@
+table 'Rating Value'
+	lineageTag: d1492165-de9f-5c14-849e-3ef52b088d4b
+
+	column 'Rating Value Id'
+		dataType: string
+		isHidden
+		lineageTag: fb74b7fe-6c0e-59bc-bc26-62230d855701
+		summarizeBy: none
+		sourceColumn: Rating Value Id
+
+	column Proficiency
+		dataType: string
+		lineageTag: 2be9a3e6-c4ef-5b9c-96d4-127aafeab30c
+		summarizeBy: none
+		sourceColumn: Proficiency
+
+	column 'Proficiency Level'
+		dataType: int64
+		lineageTag: 966decfe-6795-5311-b87a-4678ed6f3395
+		summarizeBy: none
+		sourceColumn: Proficiency Level
+
+	partition 'Rating Value' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "ratingvalues?$select=ratingvalueid,name,value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"ratingvalueid", "name", "value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"ratingvalueid", "Rating Value Id"}, {"name", "Proficiency"}, {"value", "Proficiency Level"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Rating Value Id", type text}, {"Proficiency", type text}, {"Proficiency Level", Int64.Type}})
+			in
+			    Typed

@@ -1,0 +1,74 @@
+table Date
+	lineageTag: 630b5195-d4fe-5988-982b-dd4e748d64b8
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isKey
+		lineageTag: e51921ff-e118-5838-a362-8367cd5581c2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: ff822bd2-079e-52cb-9c10-8a6b806243d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Quarter
+		dataType: string
+		lineageTag: 83a2b0ac-19cd-5804-8daa-1a31ad45870a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		lineageTag: 7c857e94-d195-53a3-8ae4-e4a2957b9678
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+	column Month
+		dataType: string
+		lineageTag: 816dc3f0-810d-571b-ad4f-5a8733c71308
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 485fcd2d-d660-5041-8e32-6eeaac685218
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: e912ce0d-6a2e-5e7e-851f-d80eb4355385
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Name]
+
+	column 'Is Weekday'
+		dataType: boolean
+		lineageTag: 67fef8d0-23b2-50a8-8d4b-6ee51254c105
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Weekday]
+
+	column 'Is Future'
+		dataType: boolean
+		lineageTag: 5850084b-3e3e-54c1-bf6a-f334fd3c1cad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Future]
+
+	partition Date = calculated
+		mode: import
+		source = ADDCOLUMNS(CALENDAR(DATE(YEAR(TODAY()) - 3, 1, 1), DATE(YEAR(TODAY()) + 2, 12, 31)), "Year", YEAR([Date]), "Quarter", "Q" & ROUNDUP(MONTH([Date]) / 3, 0), "Month Number", MONTH([Date]), "Month", FORMAT([Date], "MMM"), "Year Month", FORMAT([Date], "yyyy-MM"), "Day Name", FORMAT([Date], "ddd"), "Is Weekday", WEEKDAY([Date], 2) <= 5, "Is Future", [Date] > TODAY())

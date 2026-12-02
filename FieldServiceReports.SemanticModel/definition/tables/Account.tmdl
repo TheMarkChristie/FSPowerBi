@@ -1,0 +1,26 @@
+table Account
+	lineageTag: e39cd074-1e76-5592-91e4-5f7ed07295a0
+
+	column 'Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 2ff207d6-c153-5551-a9a1-e082a9029185
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column Account
+		dataType: string
+		lineageTag: 20e4c36a-ee62-5ff7-841c-002dcd1fd648
+		summarizeBy: none
+		sourceColumn: Account
+
+	partition Account = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "accounts?$select=accountid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"accountid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"accountid", "Account Id"}, {"name", "Account"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Account Id", type text}, {"Account", type text}})
+			in
+			    Typed

@@ -1,0 +1,13 @@
+# internal or proprietary: never published
+DATA_AUDIT.md
+daxrun_output.txt
+mockups/assets/fonts/
+tools/daxrun/slicers.txt
+# build output
+tools/daxrun/bin/
+tools/daxrun/obj/
+__pycache__/
+*.pyc
+.pbi/
+*.pbix
+.vscode/

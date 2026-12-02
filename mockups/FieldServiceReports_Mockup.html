@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Service Reports - Mock-up</title>
+<link rel="stylesheet" href="assets/proximo3.css">
+<style>
+  body{margin:0;background:var(--p3-grey-100);color:var(--p3-ink);font-family:var(--p3-font-body);font-size:13px}
+  .top{background:var(--p3-charcoal);color:#fff;display:flex;align-items:center;gap:24px;padding:12px 24px}
+  .top img{height:30px}
+  .top h1{font-family:var(--p3-font-display);font-size:18px;margin:0;color:#fff;font-weight:500}
+  .top .sub{color:var(--p3-grey-300);font-size:12px;margin-left:auto}
+  nav{background:#fff;border-bottom:1px solid var(--p3-border);display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+  nav button{background:none;border:0;border-bottom:4px solid transparent;padding:14px 16px 10px;font:600 13px var(--p3-font-body);color:var(--p3-grey-700);cursor:pointer;white-space:nowrap}
+  nav button[aria-selected=true]{color:var(--p3-ink);border-bottom-color:var(--p3-red)}
+  nav button:focus-visible,select:focus-visible{outline:3px solid var(--p3-charcoal);outline-offset:2px}
+  .filters{display:flex;gap:16px;flex-wrap:wrap;padding:14px 24px;background:#fff;border-bottom:1px solid var(--p3-border);align-items:flex-end}
+  .filters label{display:flex;flex-direction:column;font-size:11px;color:var(--p3-grey-700);font-weight:600;text-transform:uppercase;letter-spacing:.04em;gap:4px}
+  .filters select{font:500 13px var(--p3-font-body);padding:7px 10px;border:1px solid var(--p3-grey-300);border-radius:8px;min-width:190px;color:var(--p3-ink);background:#fff}
+  .filters .note{margin-left:auto;font-size:11px;color:var(--p3-grey-500);max-width:340px}
+  main{padding:20px 24px 40px;max-width:1500px;margin:0 auto}
+  .page{display:none}.page.on{display:block}
+  .title{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .title h2{font-family:var(--p3-font-display);font-size:22px;margin:0;color:var(--p3-ink);font-weight:500}
+  .title i{display:block;width:40px;height:4px;background:var(--p3-red);border-radius:2px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{background:#fff;border-radius:12px;box-shadow:var(--p3-shadow-card);padding:16px;min-width:0}
+  .card h3{margin:0 0 10px;font:600 12px var(--p3-font-body);text-transform:uppercase;letter-spacing:.05em;color:var(--p3-grey-700)}
+  .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  .kpi{border-left:4px solid var(--p3-red)}
+  .kpi .v{font-family:var(--p3-font-accent);font-weight:700;font-size:40px;line-height:1;color:var(--p3-charcoal)}
+  .kpi .l{font-size:11px;color:var(--p3-grey-700);margin-top:6px;font-weight:600}
+  .kpi .d{font-size:11px;color:var(--p3-grey-500);margin-top:2px}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th{background:var(--p3-charcoal);color:#fff;text-align:left;padding:7px 8px;font-weight:600;font-size:11px}
+  td{padding:7px 8px;border-bottom:1px solid var(--p3-grey-200)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr:nth-child(even) td{background:#fafafa}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid var(--p3-grey-300)}
+  .tag.bad{background:var(--p3-red);color:#fff;border-color:var(--p3-red)}
+  .tag.warn{background:var(--p3-pink-light);border-color:var(--p3-pink-light);color:var(--p3-charcoal)}
+  .tag.ok{background:#fff;color:var(--p3-charcoal)}
+  svg text{font-family:var(--p3-font-body);fill:var(--p3-ink)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin-top:6px;color:var(--p3-grey-700)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+  .tables{font-size:11px;color:var(--p3-grey-700);margin-top:18px;padding:12px 16px;background:#fff;border-radius:12px;border-left:4px solid var(--p3-pink-mid)}
+  .tables b{color:var(--p3-ink)}
+  .banner{background:var(--p3-pink-light);color:var(--p3-charcoal);padding:8px 24px;font-size:12px;font-weight:500}
+  footer{background:var(--p3-charcoal);color:var(--p3-grey-300);padding:16px 24px;font-size:12px;display:flex;align-items:center;gap:16px}
+  footer img{height:24px}
+  @media(max-width:900px){.grid>*{grid-column:span 12!important}}
+</style>
+</head>
+<body>
+<div class="banner">Design mock-up. All figures are sample data to show layout, charts and slicers. The Power BI report will read live Dataverse data.</div>
+<header class="top">
+  <img src="assets/logo/proximo3-logo-inverted.svg" alt="Proximo 3">
+  <h1>Field Service Reports</h1>
+  <span class="sub">Free community resource for Dynamics 365 Field Service</span>
+</header>
+<nav role="tablist" aria-label="Report pages" id="tabs"></nav>
+<section class="filters" aria-label="Slicers">
+  <label>Business unit<select><option>All</option><option>Proximo North</option><option>Proximo South</option><option>Proximo Ireland</option></select></label>
+  <label>Organisational unit<select><option>All</option><option>Fire and Safety</option><option>HVAC</option><option>Electrical</option><option>Facilities</option></select></label>
+  <label>Territory<select><option>All</option><option>Scotland</option><option>North East</option><option>North West</option><option>Midlands</option><option>London</option><option>Dublin</option></select></label>
+  <label>Date range<select><option>Last 90 days</option><option>This month</option><option>This year</option></select></label>
+  <span class="note">Slicers are synced across all seven pages. They filter through the model relationships, so every chart and list responds.</span>
+</section>
+<main id="main"></main>
+<footer><img src="assets/logo/proximo3-logo-inverted.svg" alt="Proximo 3"><span>Field Service Reports and Dashboards. Free to use. Built by Proximo 3.</span></footer>
+
+<script>
+const C={red:'#EE163B',pink:'#F47389',lt:'#F8A1B1',ch:'#2D2E35',g7:'#727272',g3:'#D2D2D2',g2:'#E6E6E6'};
+const SEQ=[C.ch,C.red,C.pink,C.lt,C.g7,C.g3];
+
+// ---------- chart helpers (inline SVG) ----------
+function bars(data,{h=210,color=C.red,fmt=v=>v,horizontal=false}={}){
+  const W=520,max=Math.max(...data.map(d=>d[1]))*1.15;
+  if(horizontal){
+    const rh=26,H=data.length*rh+8;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+    data.forEach((d,i)=>{const y=i*rh+4,w=(d[1]/max)*(W-190);
+      s+=`<text x="0" y="${y+16}" font-size="11">${d[0]}</text><rect x="150" y="${y+3}" width="${w}" height="16" rx="3" fill="${d[2]||color}"/><text x="${156+w}" y="${y+16}" font-size="11" font-weight="600">${fmt(d[1])}</text>`});
+    return s+'</svg>';
+  }
+  const H=h,bw=(W-30)/data.length;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  [0,.5,1].forEach(t=>{const y=H-26-t*(H-50);s+=`<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="${C.g2}"/><text x="26" y="${y+3}" font-size="9" text-anchor="end" fill="${C.g7}">${fmt(Math.round(max*t/1.15))}</text>`});
+  data.forEach((d,i)=>{const bh=(d[1]/max)*(H-50),x=30+i*bw+bw*.18;
+    s+=`<rect x="${x}" y="${H-26-bh}" width="${bw*.64}" height="${bh}" rx="3" fill="${d[2]||color}"/><text x="${x+bw*.32}" y="${H-12}" font-size="10" text-anchor="middle">${d[0]}</text><text x="${x+bw*.32}" y="${H-30-bh}" font-size="10" text-anchor="middle" font-weight="600">${fmt(d[1])}</text>`});
+  return s+'</svg>';
+}
+function stacked(cats,series,{h=220}={}){
+  const W=520,H=h,bw=(W-30)/cats.length;
+  const tot=cats.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0)),max=Math.max(...tot)*1.12;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  cats.forEach((c,i)=>{let y=H-26;const x=30+i*bw+bw*.18;
+    series.forEach((se,k)=>{const bh=se.v[i]/max*(H-50);y-=bh;s+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${bh}" fill="${SEQ[k]}"/>`});
+    s+=`<text x="${x+bw*.32}" y="${H-12}" font-size="10" text-anchor="middle">${c}</text>`});
+  s+='</svg><div class="legend">'+series.map((se,k)=>`<span style="--c:${SEQ[k]}">${se.n}</span>`).join('')+'</div>';
+  return s;
+}
+function line(cats,series,{h=200,fmt=v=>v}={}){
+  const W=520,H=h,all=series.flatMap(s=>s.v),max=Math.max(...all)*1.1,min=0;
+  const X=i=>34+i*(W-50)/(cats.length-1),Y=v=>H-26-(v-min)/(max-min)*(H-46);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  [0,.5,1].forEach(t=>{const y=H-26-t*(H-46);s+=`<line x1="34" x2="${W-10}" y1="${y}" y2="${y}" stroke="${C.g2}"/><text x="30" y="${y+3}" font-size="9" text-anchor="end" fill="${C.g7}">${fmt(Math.round(max*t))}</text>`});
+  series.forEach((se,k)=>{const col=se.c||SEQ[k+1]||C.red;
+    s+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" ${se.dash?'stroke-dasharray="5 4"':''} points="${se.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+    se.v.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${col}"/>`)});
+  cats.forEach((c,i)=>s+=`<text x="${X(i)}" y="${H-10}" font-size="10" text-anchor="middle">${c}</text>`);
+  s+='</svg><div class="legend">'+series.map((se,k)=>`<span style="--c:${se.c||SEQ[k+1]||C.red}">${se.n}</span>`).join('')+'</div>';
+  return s;
+}
+function donut(data,{centre='',sub=''}={}){
+  const tot=data.reduce((a,d)=>a+d[1],0),R=62,r=40,cx=80,cy=80;let a0=-Math.PI/2,s=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 160" width="160" role="img">`;
+  data.forEach((d,i)=>{const a1=a0+d[1]/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+    const p=[cx+R*Math.cos(a0),cy+R*Math.sin(a0),cx+R*Math.cos(a1),cy+R*Math.sin(a1),cx+r*Math.cos(a1),cy+r*Math.sin(a1),cx+r*Math.cos(a0),cy+r*Math.sin(a0)];
+    s+=`<path d="M${p[0]} ${p[1]} A${R} ${R} 0 ${lg} 1 ${p[2]} ${p[3]} L${p[4]} ${p[5]} A${r} ${r} 0 ${lg} 0 ${p[6]} ${p[7]}Z" fill="${SEQ[i]}" stroke="#fff" stroke-width="1.5"/>`;a0=a1});
+  s+=`<text x="80" y="80" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ch}">${centre}</text><text x="80" y="95" text-anchor="middle" font-size="9" fill="${C.g7}">${sub}</text></svg><div class="legend" style="flex-direction:column;gap:6px">`;
+  s+=data.map((d,i)=>`<span style="--c:${SEQ[i]}">${d[0]}: <b>${d[1]}</b> (${Math.round(d[1]/tot*100)}%)</span>`).join('')+'</div></div>';
+  return s;
+}
+function variance(data,unit='%'){
+  const W=520,rh=28,H=data.length*rh+24,mid=290,scale=(W-mid-60)/25;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  s+=`<line x1="${mid}" x2="${mid}" y1="4" y2="${H-18}" stroke="${C.g7}"/>`;
+  data.forEach((d,i)=>{const y=i*rh+6,v=d[1],w=Math.abs(v)*scale,x=v<0?mid-w:mid;
+    s+=`<text x="0" y="${y+15}" font-size="11">${d[0]}</text><rect x="${x}" y="${y+2}" width="${w}" height="18" rx="3" fill="${v<0?C.ch:C.red}"/><text x="${v<0?x-6:x+w+6}" y="${y+15}" font-size="11" font-weight="600" text-anchor="${v<0?'end':'start'}">${v>0?'+':''}${v}${unit}</text>`});
+  s+=`<text x="${mid-6}" y="${H-4}" font-size="9" text-anchor="end" fill="${C.g7}">Under: finished early</text><text x="${mid+6}" y="${H-4}" font-size="9" fill="${C.g7}">Over: took longer</text></svg>`;
+  return s;
+}
+function pbar(v,target=35){
+  const w=Math.min(Math.abs(v),60)/60*90,neg=v<0,col=neg?C.red:(v>=target?C.ch:C.pink);
+  return `<span style="display:inline-flex;align-items:center;gap:6px;width:150px"><span style="display:inline-block;width:90px;height:10px;background:${C.g2};border-radius:3px;position:relative"><span style="position:absolute;left:0;top:0;height:10px;width:${w}px;background:${col};border-radius:3px"></span></span><b style="font-variant-numeric:tabular-nums">${v}%</b></span>`;
+}
+function dayBar(parts){
+  const tot=parts.reduce((a,p)=>a+p[1],0);let x=0,s=`<svg viewBox="0 0 520 70" width="100%" role="img">`;
+  parts.forEach((p,i)=>{const w=p[1]/tot*520;s+=`<rect x="${x}" y="8" width="${w}" height="30" fill="${[C.ch,C.red,C.lt][i]}"/><text x="${x+w/2}" y="28" font-size="11" font-weight="700" text-anchor="middle" fill="${i==2?C.ch:'#fff'}">${p[1].toFixed(2)} h</text><text x="${x+w/2}" y="56" font-size="10" text-anchor="middle">${p[0]}</text>`;x+=w});
+  return s+'</svg>';
+}
+function gauge(pct,label){
+  const a=Math.PI*(1-pct/100),R=70,cx=90,cy=90;
+  return `<svg viewBox="0 0 180 110" width="100%" role="img" aria-label="${label} ${pct}%"><path d="M20 90 A70 70 0 0 1 160 90" fill="none" stroke="${C.g2}" stroke-width="16" stroke-linecap="round"/><path d="M20 90 A70 70 0 0 1 ${cx+R*Math.cos(a)} ${cy-R*Math.sin(a)}" fill="none" stroke="${C.red}" stroke-width="16" stroke-linecap="round"/><text x="90" y="86" text-anchor="middle" font-size="26" font-weight="700" fill="${C.ch}">${pct}%</text><text x="90" y="104" text-anchor="middle" font-size="10" fill="${C.g7}">${label}</text></svg>`;
+}
+function heat(rows,cols,vals){
+  let s='<table><tr><th></th>'+cols.map(c=>`<th class="n">${c}</th>`).join('')+'</tr>';
+  rows.forEach((r,i)=>{s+=`<tr><td>${r}</td>`+vals[i].map(v=>{const o=v/100;const dark=v>55;return `<td class="n" style="background:rgba(238,22,59,${(o*.85).toFixed(2)});color:${dark?'#fff':C.ch};font-weight:600">${v}%</td>`}).join('')+'</tr>'});
+  return s+'</table>';
+}
+const kpi=(v,l,d='')=>`<div class="card kpi c2"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
+const card=(cls,t,body)=>`<div class="card ${cls}"><h3>${t}</h3>${body}</div>`;
+const tag=(t,k)=>`<span class="tag ${k}">${t}</span>`;
+const table=(head,rows,nums=[])=>`<table><tr>${head.map((h,i)=>`<th class="${nums.includes(i)?'n':''}">${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${nums.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const note=t=>`<div class="tables"><b>Tables read by this page:</b> ${t}</div>`;
+const gbp=v=>'£'+v.toLocaleString('en-GB');
+const mon=['Jun','Jul','Aug','Sep','Oct','Nov'];
+
+// ---------- pages ----------
+const pages=[];
+
+pages.push({n:'1  Work orders and SLAs',h:()=>`
+<div class="title"><h2>Work orders, SLAs and schedule</h2><i></i></div>
+<div class="grid">
+${kpi('1,284','Open work orders','+6% on last month')}${kpi('212','Unscheduled','needs a booking')}${kpi('94.1%','SLA met','target 95%')}${kpi('87','SLA breached','last 90 days')}${kpi('3.4 h','Avg time to first arrival','from created')}${kpi('91%','First time fix','completed, no follow-up')}
+${card('c4','Work orders by system status',donut([['Unscheduled',212],['Scheduled',488],['In Progress',301],['Completed',1840],['Posted',655]],{centre:'3,496',sub:'work orders'}))}
+${card('c4','Created v completed by month',line(mon,[{n:'Created',v:[590,640,655,620,710,725],c:C.ch},{n:'Completed',v:[560,610,640,598,672,690],c:C.red}]))}
+${card('c4','Work orders by type',bars([['Planned maintenance',920],['Reactive repair',640],['Inspection',410],['Installation',180],['Callout',95]],{horizontal:true,color:C.ch}))}
+${card('c4','SLA performance by month',stacked(mon,[{n:'Met',v:[310,330,345,322,360,371]},{n:'At risk',v:[22,18,25,20,19,21]},{n:'Breached',v:[18,15,16,14,12,12]}]))}
+${card('c4','Schedule: bookings by day next 7 days',bars([['Mon',142],['Tue',156],['Wed',149],['Thu',138],['Fri',121],['Sat',34],['Sun',12]],{color:C.pink}))}
+${card('c4','Priority and promised window',`${gauge(94,'Within promised window')}<div class="d" style="font-size:11px;color:${C.g7}">Time To Promised v completed on.</div>`)}
+${kpi('-6.4%','Time v allocation','4.68 h in progress per 5.00 h booked')}${kpi('1.05 h','Avg travel per engineer per day','14% of the day')}${kpi('5.85 h','Avg work per engineer per day','78% utilisation')}${kpi('0.60 h','Avg non-working per engineer per day','not travelling, not on a work order')}
+${card('c6','Time over or under allocation, by work order type',variance([['Planned maintenance',-8.2],['Inspection',-3.1],['Installation',9.4],['Reactive repair',14.0],['Callout',21.3]]))}
+${card('c6','The average engineer day (7.50 h available)',dayBar([['Work orders',5.85],['Travel',1.05],['Non-working',0.60]])+`<div class="legend" style="margin-top:2px"><span style="--c:${C.ch}">Work orders</span><span style="--c:${C.red}">Travel</span><span style="--c:${C.lt}">Non-working time</span></div><div style="font-size:11px;color:${C.g7};margin-top:6px">Each figure is the average of every engineer's own daily average, so a large team does not outweigh a small one. Work, travel and break time are measured from the booking status timestamps.</div>`)}
+${card('c12','Per engineer: allocation and day split (averages per working day)',table(['Engineer','Org unit','Territory','Booked per job','Actual per job','Time v allocation','Work','Travel','Non-working','Utilisation'],[
+['Alasdair Murray','Fire and Safety','Scotland','4.9 h','4.4 h','-9.2%','6.9 h','0.5 h','0.1 h','92%'],
+['Katie Fraser','HVAC','Scotland','5.2 h','5.6 h','+7.7%','6.6 h','0.6 h','0.3 h','88%'],
+['Sanjay Patel','Electrical','Midlands','4.5 h','4.0 h','-11.1%','6.1 h','1.0 h','0.4 h','81%'],
+['Lorna Byrne','Facilities','Dublin','5.0 h','5.9 h','+18.0%','5.5 h','1.3 h','0.7 h','74%'],
+['Dave Ross','HVAC','North West','5.4 h','5.1 h','-5.6%','4.9 h','1.5 h','1.1 h','66%'],
+['Mary Quinn','Facilities','London','4.8 h','4.9 h','+2.1%','3.9 h','1.7 h','1.9 h','52%']],[3,4,5,6,7,8,9]))}
+${card('c12','Work orders needing attention',table(['Work order','Service account','Type','Territory','Priority','Status','Time to promised','SLA'],[
+['WO-004918','Glasgow Royal Estates','Reactive repair','Scotland','Urgent','Unscheduled','Today 16:00',tag('Breach risk','bad')],
+['WO-004902','Aberdeen Harbour Board','Planned maintenance','North East','High','Scheduled','Tomorrow 12:00',tag('At risk','warn')],
+['WO-004877','Manchester Retail Park','Inspection','North West','Medium','In Progress','Fri 10:00',tag('On track','ok')],
+['WO-004860','Dublin Docklands Ltd','Callout','Dublin','Urgent','Unscheduled','Today 18:30',tag('Breach risk','bad')],
+['WO-004851','Leeds Council Depot','Installation','Midlands','Low','Scheduled','Mon 09:00',tag('On track','ok')]]))}
+</div>
+${note('<b>msdyn_workorder</b> (system status, type, priority, service account, territory, time promised, completed on, first arrived on), <b>msdyn_workordertype</b>, <b>msdyn_priority</b>, <b>msdyn_workordersubstatus</b>, <b>bookableresourcebooking</b> (booked start, end, duration, resource), <b>msdyn_bookingtimestamp</b> (status changes: traveling, in progress, on break, completed), <b>bookableresource</b>, <b>msdyn_timeoffrequest</b>, <b>msdyn_workhourtemplate</b> (available hours), <b>slakpiinstance</b> (arrival and resolution), <b>territory</b>, <b>businessunit</b>, <b>msdyn_organizationalunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'2  Sales',h:()=>`
+<div class="title"><h2>Sales and revenue from field work</h2><i></i></div>
+<div class="grid">
+${kpi('£1.84m','Open pipeline','42 opportunities')}${kpi('£612k','Quoted this quarter','118 quotes')}${kpi('38%','Quote win rate','by value')}${kpi('£924k','Work order revenue','last 90 days')}${kpi('£2,140','Avg work order value','')}${kpi('31%','Gross margin','revenue less cost')}
+${card('c6','Pipeline by stage',bars([['Qualify',420000],['Develop',610000],['Propose',520000],['Close',290000]],{fmt:v=>'£'+Math.round(v/1000)+'k',color:C.ch}))}
+${card('c6','Revenue v cost by month',line(mon,[{n:'Revenue',v:[280,310,325,300,342,368],c:C.red},{n:'Cost',v:[196,208,221,205,229,246],c:C.ch}],{fmt:v=>'£'+v+'k'}))}
+${card('c4','Work order revenue by source',donut([['Services',482],['Products',311],['Agreement visits',131]],{centre:'£924k',sub:'90 days'}))}
+${card('c4','Top customers by revenue',bars([['Glasgow Royal Estates',142000],['Manchester Retail Park',118000],['Aberdeen Harbour Board',96000],['Dublin Docklands',88000],['Leeds Council',71000]],{horizontal:true,fmt:v=>'£'+Math.round(v/1000)+'k',color:C.pink}))}
+${card('c4','Revenue by territory',bars([['Scotland',260],['North West',190],['London',170],['Midlands',150],['Dublin',154]].map(d=>[d[0],d[1]]),{fmt:v=>'£'+v+'k',color:C.ch}))}
+${card('c12','Open opportunities and quotes linked to field work',table(['Opportunity','Customer','Territory','Stage','Est. value','Close date','Linked work orders'],[
+['Annual fire alarm upgrade','Glasgow Royal Estates','Scotland','Propose','£84,000','12 Dec','3'],
+['Chiller replacement','Manchester Retail Park','North West','Develop','£126,500','18 Jan','1'],
+['Emergency lighting retrofit','Dublin Docklands Ltd','Dublin','Close','£48,200','09 Dec','2'],
+['Sprinkler survey and remedials','Leeds Council Depot','Midlands','Qualify','£31,000','28 Feb','0']],[4,6]))}
+</div>
+${note('<b>opportunity</b>, <b>quote</b>, <b>salesorder</b>, <b>msdyn_workorder</b> (opportunity link), <b>msdyn_workorderproduct</b>, <b>msdyn_workorderservice</b> (price, cost, quantity), <b>account</b>, <b>territory</b>, <b>businessunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'Job profitability',h:()=>`
+<div class="title"><h2>Job profitability</h2><i></i></div>
+<div class="grid">
+${kpi('£924k','Revenue','used lines, last 90 days')}${kpi('£638k','Total cost','labour, travel, parts, other')}${kpi('£286k','Gross profit','')}${kpi('31%','Gross margin','target 35%')}${kpi('164','Jobs below break even','of 1,820 completed')}${kpi('£78','Revenue per engineer hour','work and travel hours')}
+${kpi('29.4%','Average job profitability','each job counted once')}${kpi('50%','Jobs at or above target','target 35%')}${kpi('9%','Loss-making jobs','profitability below 0%')}${kpi('+1.6 pts','Weighted v average','31% by value, 29.4% by job')}
+${card('c6','Jobs by profitability band',bars([['Loss',164],['0-10%',212],['10-20%',231],['20-35%',303],['35-50%',496],['50%+',414]],{color:C.ch}).replace(/fill="#2D2E35"/,'fill="#EE163B"')+`<div style="font-size:11px;color:${C.g7};margin-top:4px">Number of completed jobs in each profitability band. The first bar is jobs that lost money.</div>`)}
+${card('c6','Average job profitability by month',line(mon,[{n:'Average job profitability %',v:[27.9,29.1,28.4,29.8,30.6,31.2],c:C.red},{n:'Target',v:[35,35,35,35,35,35],c:C.ch,dash:true}],{fmt:v=>v+'%'}))}
+${card('c4','Where the money goes',donut([['Labour (on site)',372],['Travel time',84],['Parts',156],['Other services',26]],{centre:'£638k',sub:'total cost'}))}
+${card('c8','Revenue, cost and profit by month',stacked(mon,[{n:'Profit',v:[84,102,104,95,113,122]},{n:'Labour',v:[114,121,128,119,133,143]},{n:'Travel',v:[25,27,29,27,30,32]},{n:'Parts',v:[47,50,53,49,55,59]},{n:'Other',v:[10,10,11,10,11,12]}],{h:230})+`<div style="font-size:11px;color:${C.g7};margin-top:4px">Each bar totals revenue. Everything except profit is cost.</div>`)}
+${card('c4','Gross margin by work order type',bars([['Inspection',41],['Planned maintenance',38],['Installation',29],['Reactive repair',24],['Callout',17]],{horizontal:true,fmt:v=>v+'%',color:C.ch}))}
+${card('c4','Margin v estimate (percentage points)',variance([['Inspection',0.8],['Planned maintenance',-1.2],['Installation',-3.4],['Reactive repair',-4.9],['Callout',-6.1]],' pts')+`<div style="font-size:11px;color:${C.g7};margin-top:4px">Actual margin less the margin on the estimate lines. Negative means the job earned less than quoted.</div>`)}
+${card('c4','Margin by territory',bars([['Scotland',36],['North West',33],['London',29],['Midlands',31],['Dublin',27]],{fmt:v=>v+'%',color:C.pink}))}
+${card('c6','Customers: revenue and margin',table(['Customer','Revenue','Cost','Profit','Margin'],[
+['Glasgow Royal Estates','£142,000','£88,000','£54,000','38%'],
+['Manchester Retail Park','£118,000','£79,000','£39,000','33%'],
+['Aberdeen Harbour Board','£96,000','£71,000','£25,000','26%'],
+['Dublin Docklands Ltd','£88,000','£67,000','£21,000','24%'],
+['Leeds Council Depot','£71,000','£52,000','£19,000','27%']],[1,2,3,4]))}
+${card('c6','Engineers: revenue per hour and margin',table(['Engineer','Revenue','Hours (work and travel)','Revenue per hour','Margin'],[
+['Alasdair Murray','£46,800','520 h','£90','39%'],
+['Katie Fraser','£44,100','505 h','£87','36%'],
+['Sanjay Patel','£37,900','478 h','£79','31%'],
+['Lorna Byrne','£31,200','440 h','£71','27%'],
+['Mary Quinn','£19,500','330 h','£59','18%']],[1,2,3,4]))}
+${card('c12','Job profitability % by work order (worst first)',table(['Work order','Customer','Type','Engineer','Revenue','Labour','Travel','Parts','Profit','Job profitability %','Booked v actual','Why'],[
+['WO-004612','Dublin Docklands Ltd','Callout','L. Byrne','£940','£610','£190','£320','-£180',pbar(-19),'+34%',tag('Overran','bad')],
+['WO-004598','Leeds Council Depot','Reactive repair','D. Ross','£1,260','£720','£250','£410','-£120',pbar(-10),'+22%',tag('Overran','bad')],
+['WO-004577','Aberdeen Harbour Board','Installation','S. Patel','£2,980','£1,240','£390','£1,150','£200',pbar(7),'+9%',tag('Parts cost','warn')],
+['WO-004541','Manchester Retail Park','Reactive repair','K. Fraser','£1,540','£760','£410','£240','£130',pbar(8),'+3%',tag('Long travel','warn')],
+['WO-004530','Glasgow Royal Estates','Callout','A. Murray','£780','£390','£150','£120','£120',pbar(15),'-4%',tag('Below target','ok')],
+['WO-004702','Glasgow Royal Estates','Planned maintenance','A. Murray','£1,850','£520','£90','£310','£930',pbar(50),'-9%',tag('On target','ok')],
+['WO-004688','Manchester Retail Park','Inspection','K. Fraser','£1,120','£340','£60','£0','£720',pbar(64),'-3%',tag('On target','ok')]],[4,5,6,7,8]))}
+</div>
+${note('<b>msdyn_workorderproduct</b> and <b>msdyn_workorderservice</b> (used lines: total amount, total cost; estimate lines: estimate total amount and cost), <b>msdyn_bookingjournal</b> (journal type, duration, total cost, billable), <b>msdyn_resourcepaytype</b>, <b>bookableresourcebooking</b>, <b>msdyn_bookingtimestamp</b> (hours worked and travelled), <b>msdyn_workorder</b>, <b>msdyn_workordertype</b>, <b>bookableresource</b>, <b>account</b>, <b>territory</b>, <b>businessunit</b>, <b>msdyn_organizationalunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'3  Resourcing and skills',h:()=>`
+<div class="title"><h2>Resourcing, utilisation and skills</h2><i></i></div>
+<div class="grid">
+${kpi('64','Bookable resources','58 on schedule board')}${kpi('78%','Utilisation','target 80%')}${kpi('6.2 h','Avg booked hours per day','')}${kpi('14%','Travel time share','of booked time')}${kpi('9','Skill gaps','requirements with no match')}${kpi('7','Resources on time off','this week')}
+${card('c6','Utilisation by resource v target',bars([['A. Murray',92],['K. Fraser',88],['S. Patel',81],['L. Byrne',74],['D. Ross',66],['M. Quinn',52]],{fmt:v=>v+'%',color:C.red,horizontal:true}))}
+${card('c6','Booked hours by week',stacked(['W44','W45','W46','W47','W48','W49'],[{n:'On site',v:[1210,1260,1305,1240,1330,1352]},{n:'Travel',v:[198,205,212,201,218,224]},{n:'Time off',v:[88,70,95,120,64,110]}]))}
+${card('c6','Skills coverage: proficiency by characteristic',heat(['Gas Safe','Electrical 18th Ed','Fire alarm (BS 5839)','F-Gas','Working at height'],['Scotland','North West','Midlands','London','Dublin'],[[72,48,35,60,30],[55,66,70,81,44],[88,40,25,52,18],[34,28,41,63,22],[77,69,58,80,51]]))}
+${card('c6','Resource capacity by territory',bars([['Scotland',16],['North West',12],['Midlands',10],['London',15],['Dublin',11]],{color:C.pink}))}
+${card('c12','Resource list',table(['Resource','Org unit','Territory','Role','Hourly rate','Utilisation','Top skills','Next free'],[
+['Alasdair Murray','Fire and Safety','Scotland','Engineer','£42.00','92%','BS 5839, Gas Safe','Thu 08:00'],
+['Katie Fraser','HVAC','Scotland','Senior engineer','£48.00','88%','F-Gas, Gas Safe','Wed 13:00'],
+['Sanjay Patel','Electrical','Midlands','Engineer','£44.00','81%','Electrical 18th Ed','Tue 10:30'],
+['Lorna Byrne','Facilities','Dublin','Technician','£36.00','74%','Working at height','Tue 08:00']],[4,5]))}
+</div>
+${note('<b>bookableresource</b> (org unit, hourly rate, target utilisation), <b>bookableresourcebooking</b> (start, end, duration, travel), <b>bookingstatus</b>, <b>bookableresourcecharacteristic</b> (proficiency), <b>characteristic</b>, <b>ratingvalue</b>, <b>msdyn_resourceterritory</b>, <b>territory</b>, <b>msdyn_timeoffrequest</b>, <b>msdyn_organizationalunit</b>, <b>msdyn_resourcerequirement</b>, <b>msdyn_requirementcharacteristic</b>, <b>Date</b>.')}`});
+
+pages.push({n:'4  Agreements',h:()=>`
+<div class="title"><h2>Agreements and planned maintenance</h2><i></i></div>
+<div class="grid">
+${kpi('318','Active agreements','12 in estimate')}${kpi('£2.4m','Annual contract value','from invoice setups')}${kpi('41','Expiring in 90 days','renewal due')}${kpi('96%','Visits generated on time','booking dates processed')}${kpi('1,420','Visits due next 30 days','')}${kpi('7.2%','Cancelled this year','by agreement count')}
+${card('c4','Agreements by system status',donut([['Active',318],['Estimate',12],['Expired',86],['Canceled',23]],{centre:'439',sub:'agreements'}))}
+${card('c4','Expiry runway',bars([['Dec',14],['Jan',11],['Feb',9],['Mar',7],['Apr',12],['May',8]],{color:C.red}))}
+${card('c4','Annual value by territory',bars([['Scotland',640],['London',540],['North West',420],['Midlands',380],['Dublin',420]],{fmt:v=>'£'+v+'k',color:C.ch,horizontal:true}))}
+${card('c6','Planned v generated visits by month',line(mon,[{n:'Planned',v:[1210,1250,1290,1340,1380,1420],c:C.ch},{n:'Generated work orders',v:[1180,1230,1262,1310,1352,1390],c:C.red}]))}
+${card('c6','Agreement revenue v cost of delivery',stacked(mon,[{n:'Cost of delivery',v:[142,148,152,158,160,166]},{n:'Margin',v:[58,60,63,65,68,70]}]))}
+${card('c12','Agreements to renew',table(['Agreement','Service account','Territory','Start','End','Annual value','Visits per year','Status'],[
+['AGR-1042','Glasgow Royal Estates','Scotland','01 Jan 2026','31 Dec 2026','£84,000','12',tag('Expires in 29 days','bad')],
+['AGR-0988','Leeds Council Depot','Midlands','01 Feb 2026','31 Jan 2027','£36,500','4',tag('Expires in 60 days','warn')],
+['AGR-1101','Aberdeen Harbour Board','North East','01 Mar 2026','28 Feb 2027','£61,200','6',tag('Active','ok')],
+['AGR-1077','Dublin Docklands Ltd','Dublin','01 Apr 2026','31 Mar 2027','£42,800','4',tag('Active','ok')]],[5,6]))}
+</div>
+${note('<b>msdyn_agreement</b> (status, start, end, service account, territory), <b>msdyn_agreementsubstatus</b>, <b>msdyn_agreementbookingsetup</b>, <b>msdyn_agreementbookingdate</b>, <b>msdyn_agreementinvoicesetup</b>, <b>msdyn_agreementinvoicedate</b>, <b>msdyn_agreementinvoiceproduct</b>, <b>msdyn_workorder</b> (agreement link), <b>account</b>, <b>territory</b>, <b>businessunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'5  Stock and demand',h:()=>`
+<div class="title"><h2>Stock by warehouse and what future work orders need</h2><i></i></div>
+<section class="filters" aria-label="Page slicers">
+  <label>Warehouse<select><option>All</option><option>Glasgow</option><option>Manchester</option><option>London</option><option>Dublin</option><option>Aberdeen</option></select></label>
+  <label>Product category<select><option>All</option><option>Thermostats and controls</option><option>Fire and safety</option><option>Pumps and valves</option></select></label>
+  <label>Work orders due<select><option>Next 8 weeks</option><option>Next 30 days</option><option>Next 90 days</option></select></label>
+  <span class="note">Left side is stock held now. Right side is estimated product quantity on open work orders that are not yet completed. Both react to the warehouse and product slicers.</span>
+</section>
+<div class="grid">
+${kpi('2,868','Units on hand','all warehouses')}${kpi('£412k','Stock value','on hand at cost')}${kpi('5','Warehouses','with stock')}${kpi('840','Units on future work orders','next 8 weeks')}${kpi('186','Work orders needing parts','open, not completed')}${kpi('38','Products on future work orders','distinct')}
+${card('c6','What we hold: units on hand by warehouse',bars([['Glasgow',771],['Manchester',557],['London',948],['Dublin',364],['Aberdeen',228]],{color:C.ch}))}
+${card('c6','What work orders need: units by week due',bars([['W49',118],['W50',126],['W51',121],['W52',109],['W1',104],['W2',98],['W3',92],['W4',72]],{color:C.red}))}
+${card('c6','Stock on hand by product and warehouse',table(['Product','Glasgow','Manchester','London','Dublin','Aberdeen','Total'],[
+['Thermostat TX-200','120','85','140','60','35','440'],
+['Smoke detector SD-9','310','220','410','150','90','1,180'],
+['Pump seal kit','48','36','52','20','14','170'],
+['Valve actuator','22','18','30','9','6','85'],
+['Control panel','11','8','16','5','3','43'],
+['Fire extinguisher 6kg','260','190','300','120','80','950']],[1,2,3,4,5,6]))}
+${card('c6','Needed by future work orders, by product and warehouse',table(['Product','Glasgow','Manchester','London','Dublin','Aberdeen','Total'],[
+['Thermostat TX-200','38','24','46','19','9','136'],
+['Smoke detector SD-9','96','64','120','41','22','343'],
+['Pump seal kit','15','12','18','6','4','55'],
+['Valve actuator','9','6','12','3','2','32'],
+['Control panel','4','3','6','2','1','16'],
+['Fire extinguisher 6kg','70','52','88','30','18','258']],[1,2,3,4,5,6]))}
+${card('c6','Stock detail: on hand, allocated, available',table(['Warehouse','On hand','Allocated','Available','On order'],[
+['Glasgow','771','188','583','120'],['Manchester','557','141','416','90'],['London','948','233','715','160'],['Dublin','364','86','278','40'],['Aberdeen','228','52','176','30']],[1,2,3,4]))}
+${card('c6','Future work orders using parts',table(['Work order','Service account','Due','Product','Qty','Warehouse','Status'],[
+['WO-004951','Glasgow Royal Estates','08 Dec','Smoke detector SD-9','24','Glasgow',tag('Scheduled','ok')],
+['WO-004953','Manchester Retail Park','09 Dec','Thermostat TX-200','12','Manchester',tag('Scheduled','ok')],
+['WO-004960','Dublin Docklands Ltd','11 Dec','Pump seal kit','6','Dublin',tag('Unscheduled','warn')],
+['WO-004962','Aberdeen Harbour Board','15 Dec','Valve actuator','4','Aberdeen',tag('Unscheduled','warn')],
+['WO-004971','Leeds Council Depot','16 Dec','Fire extinguisher 6kg','30','Manchester',tag('Scheduled','ok')]],[4]))}
+${card('c12','Cover check: available stock against what future work orders need (tightest first)',table(['Product','Warehouse','Available','Needed (next 8 weeks)','On order','Cover','Action'],[
+['Control panel','Aberdeen','2','1','0','2.0x',tag('Low cover','bad')],
+['Control panel','Dublin','4','2','1','2.0x',tag('Low cover','bad')],
+['Valve actuator','Aberdeen','5','2','0','2.3x',tag('Watch','warn')],
+['Valve actuator','Dublin','7','3','2','2.3x',tag('Watch','warn')],
+['Pump seal kit','Dublin','15','6','4','2.5x',tag('Watch','warn')],
+['Smoke detector SD-9','London','312','120','60','2.6x',tag('Adequate','ok')]],[2,3,4,5]))}
+</div>
+${note('<b>msdyn_warehouse</b>, <b>msdyn_productinventory</b> (on hand, allocated, available, on order, per product per warehouse), <b>product</b> (category, cost), <b>msdyn_workorderproduct</b> (estimate quantity, warehouse, allocated), <b>msdyn_workorder</b> (system status, time from promised, service account, territory), <b>bookableresourcebooking</b> (planned start for scheduled work), <b>msdyn_purchaseorderproduct</b> (on order), <b>account</b>, <b>territory</b>, <b>businessunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'6  RMA and RTV',h:()=>`
+<div class="title"><h2>Returns: RMA from customers and RTV to vendors</h2><i></i></div>
+<div class="grid">
+${kpi('73','Open RMAs','pending receipt')}${kpi('£48k','RMA value open','')}${kpi('29','Open RTVs','draft to shipped')}${kpi('£31k','RTV value open','')}${kpi('6.8 d','Avg days RMA to receipt','')}${kpi('11','RTVs over 14 days','not yet received')}
+${card('c4','RMAs by system status',donut([['Pending',73],['Products Received',214],['Canceled',9]],{centre:'296',sub:'RMAs'}))}
+${card('c4','RTVs by system status',donut([['Draft',8],['Approved',9],['Shipped',12],['Received',64],['Canceled',3]],{centre:'96',sub:'RTVs'}))}
+${card('c4','Returned quantity by product',bars([['Thermostat TX-200',64],['Smoke detector SD-9',51],['Pump seal kit',38],['Valve actuator',27],['Control panel',14]],{horizontal:true,color:C.pink}))}
+${card('c6','RMA and RTV volume by month',line(mon,[{n:'RMA',v:[41,47,52,44,56,60],c:C.red},{n:'RTV',v:[12,15,14,18,16,19],c:C.ch}]))}
+${card('c6','Return value by warehouse',bars([['Glasgow',18],['Manchester',14],['London',21],['Dublin',9]],{fmt:v=>'£'+v+'k',color:C.ch}))}
+${card('c6','Open RMAs',table(['RMA','Service account','Work order','Value','Status'],[
+['RMA-0311','Glasgow Royal Estates','WO-004711','£2,140',tag('Pending','warn')],
+['RMA-0309','Manchester Retail Park','WO-004688','£860',tag('Pending','warn')],
+['RMA-0304','Dublin Docklands Ltd','WO-004640','£3,420',tag('Pending','bad')]],[3]))}
+${card('c6','Open RTVs',table(['RTV','Vendor','Work order','Value','Status'],[
+['RTV-0098','Honeywell Distribution','WO-004702','£1,980',tag('Shipped','ok')],
+['RTV-0094','Danfoss UK','WO-004655','£4,210',tag('Approved','warn')],
+['RTV-0091','Grundfos Pumps','WO-004601','£980',tag('Draft','ok')]],[3]))}
+</div>
+${note('<b>msdyn_rma</b>, <b>msdyn_rmaproduct</b>, <b>msdyn_rmareceipt</b>, <b>msdyn_rmareceiptproduct</b>, <b>msdyn_rmasubstatus</b>, <b>msdyn_rtv</b>, <b>msdyn_rtvproduct</b>, <b>msdyn_rtvsubstatus</b>, <b>msdyn_warehouse</b>, <b>product</b>, <b>account</b> (service account and vendor), <b>msdyn_workorder</b>, <b>businessunit</b>, <b>Date</b>.')}`});
+
+pages.push({n:'7  Model and notes',h:()=>`
+<div class="title"><h2>Data model (what loads, how it joins)</h2><i></i></div>
+<div class="grid">
+${card('c12','Star model with shared dimensions',`<p style="margin:0 0 8px">Six fact areas share the same dimensions, so the three slicers and the date range work on every page.</p>
+${table(['Dimension','Source','Used by'],[
+['Date','Generated in the model','All pages'],
+['Business unit','businessunit','All pages (owning business unit on each fact)'],
+['Organisational unit','msdyn_organizationalunit','Resources, and work orders through the booked resource'],
+['Territory','territory','Work orders, agreements, resources (msdyn_resourceterritory bridge)'],
+['Account','account','Work orders, agreements, RMA, RTV, sales'],
+['Product','product','Work order products, RMA and RTV lines'],
+['Warehouse','msdyn_warehouse','Stock levels, work order products, RMA and RTV'],
+['Resource','bookableresource','Bookings, characteristics, time off']])}`)}
+${card('c6','Facts',table(['Fact','Grain'],[['Work order','one row per work order'],['Booking','one row per booking'],['Work order line','products and services'],['Stock level','one row per product per warehouse'],['Agreement','one row per agreement'],['Agreement visit','booking dates'],['RMA / RTV line','one row per returned product']]))}
+${card('c6','Measures written by us',table(['Measure','Idea'],[['SLA Met %','met / (met + breached)'],['Utilisation %','booked hours / available hours'],['First Time Fix %','completed with no follow-up'],['Win Rate','won value / (won + lost)'],['Visits On Time %','generated / due'],['Days RMA To Receipt','receipt date less created'],['Units On Hand','sum of on hand by warehouse'],['Units Needed','estimate quantity on open work orders, by due week']]))}
+</div>`});
+
+// ---------- shell ----------
+const tabs=document.getElementById('tabs'),main=document.getElementById('main');
+pages.forEach((p,i)=>{
+  const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=(i+1)+'  '+p.n.replace(/^\d+\s+/,'');b.onclick=()=>show(i);tabs.appendChild(b);
+  const d=document.createElement('div');d.className='page';d.innerHTML=p.h();main.appendChild(d);
+});
+function show(i){[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));[...main.children].forEach((d,j)=>d.classList.toggle('on',j===i));try{location.hash='p'+(i+1)}catch(e){}}
+show(Math.max(0,(parseInt((location.hash||'').slice(2))||1)-1));
+</script>
+</body>
+</html>

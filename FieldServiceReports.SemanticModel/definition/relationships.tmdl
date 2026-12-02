@@ -1,0 +1,243 @@
+relationship 66a78878-07d5-5a52-b296-dda2b41bc5ca
+	fromColumn: 'Work Order'.'Created Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 6cb7e8e2-3922-5c35-80b1-f5dcdd6bd2e5
+	fromColumn: 'Work Order'.'Completed Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 6e8657a6-5246-5bda-b205-8dbcecb74b21
+	fromColumn: 'Work Order'.'Promised Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 0701522a-313e-5882-ba64-a65aa5e4b6e1
+	fromColumn: Booking.'Start Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 38cc9d75-2981-5ada-b920-b6f235eb7842
+	fromColumn: 'Time Off'.'Start Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 07a756f8-26cd-5d5d-862b-a12809d780b7
+	fromColumn: 'Agreement Visit'.'Visit Date Key'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 1803fcc9-8420-57f9-b772-4ad8fa4988b7
+	fromColumn: 'Agreement Invoice Date'.'Invoice Date Key'
+	toColumn: Date.Date
+	isActive: false
+
+relationship b093bf17-ac6b-5038-b5f3-815fe602599b
+	fromColumn: Opportunity.'Created Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 3cba4eba-a317-515c-80cc-885a93c53353
+	fromColumn: Quote.'Created Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship d0353594-8bd1-5645-9d79-e082bd2dccc8
+	fromColumn: RMA.'Created Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship 8b0cc924-f9b2-5a5d-9720-22a9f53ba77e
+	fromColumn: RTV.'Created Date'
+	toColumn: Date.Date
+	isActive: false
+
+relationship b196c4fd-4f12-5f0e-b384-386c2233bbc0
+	fromColumn: 'Work Order'.'Account Id'
+	toColumn: Account.'Account Id'
+
+relationship bd7ad442-58e2-5003-bcf0-26d606887dbd
+	fromColumn: 'Work Order'.'Territory Id'
+	toColumn: Territory.'Territory Id'
+
+relationship b89a7b27-1126-53e3-b223-fcc80ab6d82c
+	fromColumn: 'Work Order'.'Work Order Type Id'
+	toColumn: 'Work Order Type'.'Work Order Type Id'
+
+relationship b226fcd9-0932-5320-93fd-1205b40b3b90
+	fromColumn: 'Work Order'.'Priority Id'
+	toColumn: Priority.'Priority Id'
+
+relationship d8e2e91d-ba44-590b-9a87-2f4013bde7bb
+	fromColumn: 'Work Order'.'Business Unit Id'
+	toColumn: 'Business Unit'.'Business Unit Id'
+
+relationship 2e4a090a-4ed9-541d-9d0c-ac1d149c4690
+	fromColumn: 'Work Order'.'Organisational Unit Id'
+	toColumn: 'Organisational Unit'.'Organisational Unit Id'
+
+relationship 0c9c479d-66a6-5109-a23a-a71e701fe657
+	fromColumn: 'Work Order'.'Agreement Id'
+	toColumn: Agreement.'Agreement Id'
+	isActive: false
+
+relationship 004b6030-3915-5c09-b7ed-0160a42be038
+	fromColumn: 'Work Order Product'.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+
+relationship dc0c5d68-ff0b-5616-a979-592d52fdc842
+	fromColumn: 'Work Order Product'.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 2419f4f1-5801-586f-b3a0-a262fe3fc663
+	fromColumn: 'Work Order Product'.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship d4bd195e-6ed9-500d-9728-512c054d1c6b
+	fromColumn: 'Work Order Service'.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+
+relationship bf4aacba-eb42-5089-ad15-28c2e291a639
+	fromColumn: Booking.'Resource Id'
+	toColumn: Resource.'Resource Id'
+
+relationship 1f27b640-9a14-5ef2-98a7-516951504db9
+	fromColumn: Booking.'Booking Status Id'
+	toColumn: 'Booking Status'.'Booking Status Id'
+
+relationship 5942f664-8329-5a21-87fa-5dd2812a2a50
+	fromColumn: Booking.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+	isActive: false
+
+relationship a36c21cd-0974-5b36-a5eb-a8f51c3fb6c2
+	fromColumn: 'Booking Timestamp'.'Booking Id'
+	toColumn: Booking.'Booking Id'
+
+relationship 76992b00-7a3c-576a-8400-65e9c262638c
+	fromColumn: 'Booking Journal'.'Booking Id'
+	toColumn: Booking.'Booking Id'
+
+relationship 4acad47c-e585-5450-8913-6b4feb839d39
+	fromColumn: Resource.'Organisational Unit Id'
+	toColumn: 'Organisational Unit'.'Organisational Unit Id'
+
+relationship 9876f44b-b8c0-56a7-84a5-5d57b1500a68
+	fromColumn: Resource.'Business Unit Id'
+	toColumn: 'Business Unit'.'Business Unit Id'
+
+relationship 66d3a391-70d5-57d8-b2a7-ed1a5225bcbf
+	fromColumn: 'Resource Territory'.'Territory Id'
+	toColumn: Territory.'Territory Id'
+
+relationship 984dabca-618c-5f8d-bfc6-e0cbbb6f9388
+	fromColumn: 'Resource Territory'.'Resource Id'
+	toColumn: Resource.'Resource Id'
+	crossFilteringBehavior: bothDirections
+
+relationship 1481e42c-3488-5a92-8737-f3abfbb77ed9
+	fromColumn: 'Resource Skill'.'Resource Id'
+	toColumn: Resource.'Resource Id'
+
+relationship e6333b53-2c39-5e0b-8d07-a27819e458dd
+	fromColumn: 'Resource Skill'.'Characteristic Id'
+	toColumn: Characteristic.'Characteristic Id'
+
+relationship 2739f5f8-d013-582f-ae05-90eb2af0555b
+	fromColumn: 'Resource Skill'.'Rating Value Id'
+	toColumn: 'Rating Value'.'Rating Value Id'
+
+relationship 22d2db85-a3d2-57a3-8caf-8e4feb3b773f
+	fromColumn: 'Time Off'.'Resource Id'
+	toColumn: Resource.'Resource Id'
+
+relationship 416d835c-2869-5b7d-9be5-98c4cb11ed4b
+	fromColumn: Opportunity.'Account Id'
+	toColumn: Account.'Account Id'
+
+relationship 5eaa5c0d-cfc0-5bae-a67d-0d210006ad03
+	fromColumn: Opportunity.'Business Unit Id'
+	toColumn: 'Business Unit'.'Business Unit Id'
+
+relationship 1c01ca9a-d3c9-50a2-b564-c33db8d602b6
+	fromColumn: Quote.'Opportunity Id'
+	toColumn: Opportunity.'Opportunity Id'
+
+relationship a72dc4ea-0619-58fc-a241-07239e7560c6
+	fromColumn: Agreement.'Account Id'
+	toColumn: Account.'Account Id'
+
+relationship da87a9a7-6b9a-5a7c-8dc6-140ef8b3a1a4
+	fromColumn: Agreement.'Territory Id'
+	toColumn: Territory.'Territory Id'
+
+relationship 90c16eae-363b-5465-bbfd-575912a767a2
+	fromColumn: Agreement.'Business Unit Id'
+	toColumn: 'Business Unit'.'Business Unit Id'
+
+relationship c87efa2d-7b8d-5d19-ad42-9012fa601317
+	fromColumn: 'Agreement Visit'.'Agreement Id'
+	toColumn: Agreement.'Agreement Id'
+
+relationship 81bf0abb-8863-5d3d-95d5-7aac4a4f7308
+	fromColumn: 'Agreement Visit'.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+	isActive: false
+
+relationship 4227765f-360b-569e-9820-6923424e92ee
+	fromColumn: 'Agreement Visit'.'Resource Id'
+	toColumn: Resource.'Resource Id'
+	isActive: false
+
+relationship 5a5f32f2-2076-5cf3-ba6b-569ec2b81e81
+	fromColumn: 'Agreement Invoice Date'.'Agreement Id'
+	toColumn: Agreement.'Agreement Id'
+
+relationship 0babba1d-e70c-53cb-8a0c-2d23900bad1c
+	fromColumn: Stock.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 92446324-3e5b-58b1-9501-7945ee512c8f
+	fromColumn: Stock.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 548cd11f-dba9-5d1d-90a0-4229891f58b8
+	fromColumn: 'Purchase Order Line'.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 6d2c9bdb-2799-533c-a411-908787036bf7
+	fromColumn: RMA.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+
+relationship da93a744-2b69-58e0-9f5d-5c8c088c67d3
+	fromColumn: 'RMA Line'.'RMA Id'
+	toColumn: RMA.'RMA Id'
+
+relationship b81f12f9-8213-5c16-b16c-82324c271ed6
+	fromColumn: 'RMA Line'.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 67f9d54e-b4b2-5a8b-9532-522a98543cb2
+	fromColumn: 'RMA Line'.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'
+
+relationship 069fa7e1-a480-5f16-b00c-b2c92eacc392
+	fromColumn: RTV.'Work Order Id'
+	toColumn: 'Work Order'.'Work Order Id'
+
+relationship e64bf3ad-42e2-58c4-8372-36b7c40470ec
+	fromColumn: RTV.'Vendor Id'
+	toColumn: Vendor.'Vendor Id'
+
+relationship 785d928e-91f5-5163-afe3-6cc8b4ec878a
+	fromColumn: 'RTV Line'.'RTV Id'
+	toColumn: RTV.'RTV Id'
+
+relationship 0ca5ce91-e16f-5f7c-9218-4c12a3ad41e7
+	fromColumn: 'RTV Line'.'Product Id'
+	toColumn: Product.'Product Id'
+
+relationship 93727891-593a-5169-90e4-ddc836bfea1c
+	fromColumn: 'RTV Line'.'Warehouse Id'
+	toColumn: Warehouse.'Warehouse Id'

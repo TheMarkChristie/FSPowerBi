@@ -1,0 +1,26 @@
+table 'Organisational Unit'
+	lineageTag: b5fa8ace-be26-56dc-a35e-3b3f9f05b67b
+
+	column 'Organisational Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 159be0e1-3aef-51e5-b0e3-ae14fc9366ff
+		summarizeBy: none
+		sourceColumn: Organisational Unit Id
+
+	column 'Organisational Unit'
+		dataType: string
+		lineageTag: e56130f6-d47e-5ccc-b30c-949ca85f3711
+		summarizeBy: none
+		sourceColumn: Organisational Unit
+
+	partition 'Organisational Unit' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_organizationalunits?$select=msdyn_organizationalunitid,msdyn_name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_organizationalunitid", "msdyn_name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_organizationalunitid", "Organisational Unit Id"}, {"msdyn_name", "Organisational Unit"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Organisational Unit Id", type text}, {"Organisational Unit", type text}})
+			in
+			    Typed

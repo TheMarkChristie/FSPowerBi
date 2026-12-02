@@ -1,0 +1,115 @@
+table 'Work Order Product'
+	lineageTag: 13a6a380-33c5-5126-b282-129a6b5e6157
+
+	column 'Line Id'
+		dataType: string
+		isHidden
+		lineageTag: d537ddf4-0d0d-5039-875c-4e4558928b2c
+		summarizeBy: none
+		sourceColumn: Line Id
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: 329fe97c-cada-5613-8918-a1569a72263a
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: c8f79f41-c252-5ead-8d27-c9ca31c214d4
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Warehouse Id'
+		dataType: string
+		isHidden
+		lineageTag: 8468a0d6-fb48-52ad-97d1-20bcc7910c53
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column 'Line Status'
+		dataType: int64
+		isHidden
+		lineageTag: 7a136420-13e9-56f8-a3b9-81c30d052049
+		summarizeBy: none
+		sourceColumn: Line Status
+
+	column Allocated
+		dataType: boolean
+		lineageTag: 38891a74-d562-566a-9a6e-2668cfe92ad9
+		summarizeBy: none
+		sourceColumn: Allocated
+
+	column 'Estimate Quantity'
+		dataType: double
+		lineageTag: 0cdbca86-6b51-511a-8a7f-37554eece0e7
+		summarizeBy: none
+		sourceColumn: Estimate Quantity
+
+	column Quantity
+		dataType: double
+		lineageTag: 060d74bb-52d2-5baf-b2cd-0b17e7e1dbbf
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'Unit Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 063e0ab7-b4b0-5905-bd96-cfa6386a6f6c
+		summarizeBy: none
+		sourceColumn: Unit Amount
+
+	column 'Unit Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: eac8b023-d3e5-5c3e-8a3f-6b7e93bf7d98
+		summarizeBy: none
+		sourceColumn: Unit Cost
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: a3a7570c-ffd8-56fe-a0c7-96bac9d142b1
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 5e804097-166d-5c76-908e-6b822b6d207f
+		summarizeBy: none
+		sourceColumn: Total Cost
+
+	column 'Estimate Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 2d3d53e8-5de9-515b-a396-52babab45a3f
+		summarizeBy: none
+		sourceColumn: Estimate Total Amount
+
+	column 'Estimate Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 1be1002c-8256-5e3c-af30-699f6af15af2
+		summarizeBy: none
+		sourceColumn: Estimate Total Cost
+
+	column 'Line Status Label'
+		dataType: string
+		lineageTag: eb253932-ee05-5200-a248-2491ebe13f23
+		summarizeBy: none
+		sourceColumn: Line Status Label
+
+	partition 'Work Order Product' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_workorderproducts?$select=msdyn_workorderproductid,_msdyn_workorder_value,_msdyn_product_value,_msdyn_warehouse_value,msdyn_linestatus,msdyn_allocated,msdyn_estimatequantity,msdyn_quantity,msdyn_unitamount,msdyn_unitcost,msdyn_totalamount,msdyn_totalcost,msdyn_estimatetotalamount,msdyn_estimatetotalcost", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_workorderproductid", "_msdyn_workorder_value", "_msdyn_product_value", "_msdyn_warehouse_value", "msdyn_linestatus", "msdyn_allocated", "msdyn_estimatequantity", "msdyn_quantity", "msdyn_unitamount", "msdyn_unitcost", "msdyn_totalamount", "msdyn_totalcost", "msdyn_estimatetotalamount", "msdyn_estimatetotalcost"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_workorderproductid", "Line Id"}, {"_msdyn_workorder_value", "Work Order Id"}, {"_msdyn_product_value", "Product Id"}, {"_msdyn_warehouse_value", "Warehouse Id"}, {"msdyn_linestatus", "Line Status"}, {"msdyn_allocated", "Allocated"}, {"msdyn_estimatequantity", "Estimate Quantity"}, {"msdyn_quantity", "Quantity"}, {"msdyn_unitamount", "Unit Amount"}, {"msdyn_unitcost", "Unit Cost"}, {"msdyn_totalamount", "Total Amount"}, {"msdyn_totalcost", "Total Cost"}, {"msdyn_estimatetotalamount", "Estimate Total Amount"}, {"msdyn_estimatetotalcost", "Estimate Total Cost"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Line Id", type text}, {"Work Order Id", type text}, {"Product Id", type text}, {"Warehouse Id", type text}, {"Line Status", Int64.Type}, {"Allocated", type logical}, {"Estimate Quantity", type number}, {"Quantity", type number}, {"Unit Amount", Currency.Type}, {"Unit Cost", Currency.Type}, {"Total Amount", Currency.Type}, {"Total Cost", Currency.Type}, {"Estimate Total Amount", Currency.Type}, {"Estimate Total Cost", Currency.Type}}),
+			    LabelLineStatus = Table.AddColumn(Typed, "Line Status Label", each if [Line Status] = null then null else Record.FieldOrDefault([#"690970000" = "Estimated", #"690970001" = "Used"], Text.From([Line Status]), "Other"), type text)
+			in
+			    LabelLineStatus

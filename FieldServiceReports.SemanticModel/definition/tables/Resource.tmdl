@@ -1,0 +1,79 @@
+table Resource
+	lineageTag: cc59d0de-32d0-592d-a5da-808d0161e7b8
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: 1719b44b-e1f1-598f-b8c0-c59749595e96
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column Resource
+		dataType: string
+		lineageTag: 32b4570c-4671-50bf-9151-376a0a0dcd50
+		summarizeBy: none
+		sourceColumn: Resource
+
+	column 'Organisational Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: f4ff2c55-cd9f-539d-aa39-0361b356a850
+		summarizeBy: none
+		sourceColumn: Organisational Unit Id
+
+	column 'Hourly Rate'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 1dd080c5-225e-5d98-8798-6dcac98dfc26
+		summarizeBy: none
+		sourceColumn: Hourly Rate
+
+	column 'Target Utilisation'
+		dataType: int64
+		lineageTag: 064c98b0-ef5f-5a8a-9a40-b711ffd1f33b
+		summarizeBy: none
+		sourceColumn: Target Utilisation
+
+	column 'Resource Type'
+		dataType: int64
+		isHidden
+		lineageTag: 304724c7-3206-5d38-9ca9-88f3d1e63b09
+		summarizeBy: none
+		sourceColumn: Resource Type
+
+	column 'On Schedule Board'
+		dataType: boolean
+		lineageTag: a66b9858-c132-569e-b736-94eeb8da7b28
+		summarizeBy: none
+		sourceColumn: On Schedule Board
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 7a73b749-a941-57f9-ac89-b7ecd57f1ae9
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Resource Type Label'
+		dataType: string
+		lineageTag: 0d46e64a-4ace-5960-a27b-705fdf420374
+		summarizeBy: none
+		sourceColumn: Resource Type Label
+
+	column 'Is Engineer' = 'Resource'[On Schedule Board] = TRUE() && 'Resource'[Resource Type] IN {2, 3}
+		dataType: boolean
+		isDataTypeInferred
+		lineageTag: ddece256-ef69-5c36-9532-41db697f6ad6
+		summarizeBy: none
+
+	partition Resource = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "bookableresources?$select=bookableresourceid,name,_msdyn_organizationalunit_value,msdyn_hourlyrate,msdyn_targetutilization,resourcetype,msdyn_displayonscheduleboard,_owningbusinessunit_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"bookableresourceid", "name", "_msdyn_organizationalunit_value", "msdyn_hourlyrate", "msdyn_targetutilization", "resourcetype", "msdyn_displayonscheduleboard", "_owningbusinessunit_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"bookableresourceid", "Resource Id"}, {"name", "Resource"}, {"_msdyn_organizationalunit_value", "Organisational Unit Id"}, {"msdyn_hourlyrate", "Hourly Rate"}, {"msdyn_targetutilization", "Target Utilisation"}, {"resourcetype", "Resource Type"}, {"msdyn_displayonscheduleboard", "On Schedule Board"}, {"_owningbusinessunit_value", "Business Unit Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Resource Id", type text}, {"Resource", type text}, {"Organisational Unit Id", type text}, {"Hourly Rate", Currency.Type}, {"Target Utilisation", Int64.Type}, {"Resource Type", Int64.Type}, {"On Schedule Board", type logical}, {"Business Unit Id", type text}}),
+			    LabelResourceType = Table.AddColumn(Typed, "Resource Type Label", each if [Resource Type] = null then null else Record.FieldOrDefault([#"1" = "Generic", #"2" = "Contact", #"3" = "User", #"4" = "Equipment", #"5" = "Account", #"6" = "Crew", #"7" = "Facility", #"8" = "Pool"], Text.From([Resource Type]), "Other"), type text)
+			in
+			    LabelResourceType

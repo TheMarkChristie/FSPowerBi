@@ -1,0 +1,101 @@
+table RMA
+	lineageTag: 3a273dd4-895f-5c73-8877-b1cfe2757d40
+
+	column 'RMA Id'
+		dataType: string
+		isHidden
+		lineageTag: 4ed5f7cb-cc8d-51ef-a41d-0bac42914156
+		summarizeBy: none
+		sourceColumn: RMA Id
+
+	column RMA
+		dataType: string
+		lineageTag: 539e5ce0-8bef-5529-aec5-b9588a7642c3
+		summarizeBy: none
+		sourceColumn: RMA
+
+	column 'System Status'
+		dataType: int64
+		isHidden
+		lineageTag: 701ba3e3-6266-5f46-83ee-eb104eb8926b
+		summarizeBy: none
+		sourceColumn: System Status
+
+	column 'Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 67f6f6dc-8f1d-5615-98eb-e26e314221b6
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: 9c26472c-de04-5216-954e-48d0cd1a918e
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: e56e987f-4483-5fb6-bb27-3313f6940064
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Date Requested'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 113fae9f-9bb9-59c3-9edb-d8cf184c1b45
+		summarizeBy: none
+		sourceColumn: Date Requested
+
+	column 'Created On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: c1420dc2-9bf5-574c-a433-aee6bc175567
+		summarizeBy: none
+		sourceColumn: Created On
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 6bee1f10-58ec-579b-80c2-3292cf7a72f9
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 9b23b72c-3cf3-5079-993c-ad795c012862
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'Date Received'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 01a7440c-8a52-57b6-830f-1816aefe33d8
+		summarizeBy: none
+		sourceColumn: Date Received
+
+	column 'System Status Label'
+		dataType: string
+		lineageTag: bc28d24d-d510-52a1-bd4d-df19157faf73
+		summarizeBy: none
+		sourceColumn: System Status Label
+
+	partition RMA = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_rmas?$select=msdyn_rmaid,msdyn_name,msdyn_systemstatus,_msdyn_serviceaccount_value,_msdyn_workorder_value,msdyn_totalamount,msdyn_daterequested,createdon,_owningbusinessunit_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_rmaid", "msdyn_name", "msdyn_systemstatus", "_msdyn_serviceaccount_value", "_msdyn_workorder_value", "msdyn_totalamount", "msdyn_daterequested", "createdon", "_owningbusinessunit_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_rmaid", "RMA Id"}, {"msdyn_name", "RMA"}, {"msdyn_systemstatus", "System Status"}, {"_msdyn_serviceaccount_value", "Account Id"}, {"_msdyn_workorder_value", "Work Order Id"}, {"msdyn_totalamount", "Total Amount"}, {"msdyn_daterequested", "Date Requested"}, {"createdon", "Created On"}, {"_owningbusinessunit_value", "Business Unit Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"RMA Id", type text}, {"RMA", type text}, {"System Status", Int64.Type}, {"Account Id", type text}, {"Work Order Id", type text}, {"Total Amount", Currency.Type}, {"Date Requested", type datetime}, {"Created On", type datetime}, {"Business Unit Id", type text}}),
+			    Receipts = Table.RenameColumns(Table.Group(Table.TransformColumnTypes(Table.RenameColumns(Table.SelectColumns(OData.Feed(ApiBase & "msdyn_rmareceipts?$select=_msdyn_rma_value,msdyn_datereceived", null, [Implementation = "2.0"]), {"_msdyn_rma_value", "msdyn_datereceived"}), {{"_msdyn_rma_value", "msdyn_rma"}}), {{"msdyn_rma", type text}, {"msdyn_datereceived", type datetime}}), {"msdyn_rma"}, {{"Date Received", each List.Min([msdyn_datereceived]), type nullable datetime}}), {{"msdyn_rma", "RMA Id"}}),
+			    ReceiptJoin = Table.NestedJoin(Typed, {"RMA Id"}, Receipts, {"RMA Id"}, "r", JoinKind.LeftOuter),
+			    ReceiptExpand = Table.ExpandTableColumn(ReceiptJoin, "r", {"Date Received"}),
+			    KeyCreatedDate = Table.AddColumn(ReceiptExpand, "Created Date", each Date.From([Created On]), type date),
+			    LabelSystemStatus = Table.AddColumn(KeyCreatedDate, "System Status Label", each if [System Status] = null then null else Record.FieldOrDefault([#"690970000" = "Pending", #"690970001" = "Canceled", #"690970002" = "Products Received"], Text.From([System Status]), "Other"), type text)
+			in
+			    LabelSystemStatus

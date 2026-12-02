@@ -1,0 +1,58 @@
+table Stock
+	lineageTag: 54257a5b-653d-5a15-8d8c-585dbc75586e
+
+	column 'Stock Id'
+		dataType: string
+		isHidden
+		lineageTag: ba9ad17e-39cf-5265-aef7-ed3d664a5eec
+		summarizeBy: none
+		sourceColumn: Stock Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: d479293c-0cd5-520f-b213-9554e25174ca
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Warehouse Id'
+		dataType: string
+		isHidden
+		lineageTag: 5e289f3d-6d35-5c1a-8a23-683deaea57c7
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	column 'Qty On Hand'
+		dataType: double
+		lineageTag: 63c3a0e4-9f1b-53c3-8607-ec11ffed588e
+		summarizeBy: none
+		sourceColumn: Qty On Hand
+
+	column 'Qty Allocated'
+		dataType: double
+		lineageTag: 84aafd38-c726-5e63-8b1e-b123738f397f
+		summarizeBy: none
+		sourceColumn: Qty Allocated
+
+	column 'Qty Available'
+		dataType: double
+		lineageTag: 180cf329-96fb-5102-bb14-743e1d32aefe
+		summarizeBy: none
+		sourceColumn: Qty Available
+
+	column 'Qty On Order'
+		dataType: double
+		lineageTag: 05ab40c9-ded3-5085-bc00-539d75daf6db
+		summarizeBy: none
+		sourceColumn: Qty On Order
+
+	partition Stock = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_productinventories?$select=msdyn_productinventoryid,_msdyn_product_value,_msdyn_warehouse_value,msdyn_qtyonhand,msdyn_qtyallocated,msdyn_qtyavailable,msdyn_qtyonorder", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_productinventoryid", "_msdyn_product_value", "_msdyn_warehouse_value", "msdyn_qtyonhand", "msdyn_qtyallocated", "msdyn_qtyavailable", "msdyn_qtyonorder"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_productinventoryid", "Stock Id"}, {"_msdyn_product_value", "Product Id"}, {"_msdyn_warehouse_value", "Warehouse Id"}, {"msdyn_qtyonhand", "Qty On Hand"}, {"msdyn_qtyallocated", "Qty Allocated"}, {"msdyn_qtyavailable", "Qty Available"}, {"msdyn_qtyonorder", "Qty On Order"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Stock Id", type text}, {"Product Id", type text}, {"Warehouse Id", type text}, {"Qty On Hand", type number}, {"Qty Allocated", type number}, {"Qty Available", type number}, {"Qty On Order", type number}})
+			in
+			    Typed

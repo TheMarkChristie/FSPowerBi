@@ -1,0 +1,82 @@
+table 'Work Order Service'
+	lineageTag: 21971e57-ab0e-5e48-8e28-a8c69fce7226
+
+	column 'Line Id'
+		dataType: string
+		isHidden
+		lineageTag: ce38d2ce-b162-5f85-99b0-f3d8c8c98070
+		summarizeBy: none
+		sourceColumn: Line Id
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: 4f452a1a-d70c-5a01-9564-4ddeae26b288
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: deb1e4d2-8edb-5939-b1a0-1009bbd2e2e3
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column 'Line Status'
+		dataType: int64
+		isHidden
+		lineageTag: 808d24a3-372c-5065-ab09-51b93309bf15
+		summarizeBy: none
+		sourceColumn: Line Status
+
+	column Duration
+		dataType: int64
+		lineageTag: 37abed8f-64e1-52e3-8213-83d5f69b0728
+		summarizeBy: none
+		sourceColumn: Duration
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 2578d837-aa90-5b55-a1e4-3316f699e266
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 692cc165-f8e0-593f-b773-f7440b192f0d
+		summarizeBy: none
+		sourceColumn: Total Cost
+
+	column 'Estimate Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 454ed562-4c86-507f-9481-893b7bb43f9b
+		summarizeBy: none
+		sourceColumn: Estimate Total Amount
+
+	column 'Estimate Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: f953f18e-188b-516d-9c41-6530f1f74a71
+		summarizeBy: none
+		sourceColumn: Estimate Total Cost
+
+	column 'Line Status Label'
+		dataType: string
+		lineageTag: e5420814-59a5-591c-9a97-691eda6528dd
+		summarizeBy: none
+		sourceColumn: Line Status Label
+
+	partition 'Work Order Service' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_workorderservices?$select=msdyn_workorderserviceid,_msdyn_workorder_value,_msdyn_service_value,msdyn_linestatus,msdyn_duration,msdyn_totalamount,msdyn_totalcost,msdyn_estimatetotalamount,msdyn_estimatetotalcost", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_workorderserviceid", "_msdyn_workorder_value", "_msdyn_service_value", "msdyn_linestatus", "msdyn_duration", "msdyn_totalamount", "msdyn_totalcost", "msdyn_estimatetotalamount", "msdyn_estimatetotalcost"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_workorderserviceid", "Line Id"}, {"_msdyn_workorder_value", "Work Order Id"}, {"_msdyn_service_value", "Product Id"}, {"msdyn_linestatus", "Line Status"}, {"msdyn_duration", "Duration"}, {"msdyn_totalamount", "Total Amount"}, {"msdyn_totalcost", "Total Cost"}, {"msdyn_estimatetotalamount", "Estimate Total Amount"}, {"msdyn_estimatetotalcost", "Estimate Total Cost"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Line Id", type text}, {"Work Order Id", type text}, {"Product Id", type text}, {"Line Status", Int64.Type}, {"Duration", Int64.Type}, {"Total Amount", Currency.Type}, {"Total Cost", Currency.Type}, {"Estimate Total Amount", Currency.Type}, {"Estimate Total Cost", Currency.Type}}),
+			    LabelLineStatus = Table.AddColumn(Typed, "Line Status Label", each if [Line Status] = null then null else Record.FieldOrDefault([#"690970000" = "Estimated", #"690970001" = "Used"], Text.From([Line Status]), "Other"), type text)
+			in
+			    LabelLineStatus

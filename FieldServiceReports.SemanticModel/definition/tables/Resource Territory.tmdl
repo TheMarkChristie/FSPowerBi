@@ -1,0 +1,34 @@
+table 'Resource Territory'
+	lineageTag: 6b0197ff-e6da-51ec-b345-de47850e6b9f
+
+	column 'Resource Territory Id'
+		dataType: string
+		isHidden
+		lineageTag: 0443511e-3868-5d77-ae3c-ee9f748379ed
+		summarizeBy: none
+		sourceColumn: Resource Territory Id
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: 481548d1-b012-5b19-bd5e-23e19ab8ce2e
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column 'Territory Id'
+		dataType: string
+		isHidden
+		lineageTag: a329c0ce-aebc-56c1-ab22-caa414383457
+		summarizeBy: none
+		sourceColumn: Territory Id
+
+	partition 'Resource Territory' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_resourceterritories?$select=msdyn_resourceterritoryid,_msdyn_resource_value,_msdyn_territory_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_resourceterritoryid", "_msdyn_resource_value", "_msdyn_territory_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_resourceterritoryid", "Resource Territory Id"}, {"_msdyn_resource_value", "Resource Id"}, {"_msdyn_territory_value", "Territory Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Resource Territory Id", type text}, {"Resource Id", type text}, {"Territory Id", type text}})
+			in
+			    Typed

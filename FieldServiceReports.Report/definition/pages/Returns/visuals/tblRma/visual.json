@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "tblRma",
+  "position": {
+    "x": 16,
+    "y": 758,
+    "z": 15800,
+    "height": 190,
+    "width": 618,
+    "tabOrder": 15800
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RMA"
+                    }
+                  },
+                  "Property": "RMA"
+                }
+              },
+              "queryRef": "RMA.RMA",
+              "nativeQueryRef": "RMA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Account"
+                    }
+                  },
+                  "Property": "Account"
+                }
+              },
+              "queryRef": "Account.Account",
+              "nativeQueryRef": "Account"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RMA"
+                    }
+                  },
+                  "Property": "System Status Label"
+                }
+              },
+              "queryRef": "RMA.System Status Label",
+              "nativeQueryRef": "System Status Label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RMA"
+                    }
+                  },
+                  "Property": "Total Amount"
+                }
+              },
+              "queryRef": "RMA.Total Amount",
+              "nativeQueryRef": "Total Amount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RMA"
+                    }
+                  },
+                  "Property": "Date Requested"
+                }
+              },
+              "queryRef": "RMA.Date Requested",
+              "nativeQueryRef": "Date Requested"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'RMAs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

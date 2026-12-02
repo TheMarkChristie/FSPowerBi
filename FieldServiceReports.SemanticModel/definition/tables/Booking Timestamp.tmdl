@@ -1,0 +1,83 @@
+table 'Booking Timestamp'
+	lineageTag: 683a1f5e-21bf-58c7-ac17-6ad57a0ae684
+
+	column 'Timestamp Id'
+		dataType: string
+		isHidden
+		lineageTag: 0a03c96c-5012-52b2-bf5a-79fb94746e6b
+		summarizeBy: none
+		sourceColumn: Timestamp Id
+
+	column 'Booking Id'
+		dataType: string
+		isHidden
+		lineageTag: 240d2a02-2e75-5d83-841f-1c1537dc6b4e
+		summarizeBy: none
+		sourceColumn: Booking Id
+
+	column 'Timestamp Status'
+		dataType: int64
+		isHidden
+		lineageTag: 5b7106be-16b6-5137-9d71-e7304529a4d7
+		summarizeBy: none
+		sourceColumn: Timestamp Status
+
+	column Timestamp
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: b0a4ceb9-a2ac-5f6b-be34-f80c3827b7e6
+		summarizeBy: none
+		sourceColumn: Timestamp
+
+	column 'Timestamp Source'
+		dataType: int64
+		isHidden
+		lineageTag: 146aac99-4715-5ba1-901a-8ba037eacaaf
+		summarizeBy: none
+		sourceColumn: Timestamp Source
+
+	column 'Next Timestamp'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		isHidden
+		lineageTag: bb8b7bde-4cd9-5ee7-b707-63fea5aa4d3a
+		summarizeBy: none
+		sourceColumn: Next Timestamp
+
+	column 'Segment Minutes'
+		dataType: double
+		lineageTag: 98e31b92-83ec-5d68-9f4e-9ce20801adca
+		summarizeBy: none
+		sourceColumn: Segment Minutes
+
+	column 'Timestamp Status Label'
+		dataType: string
+		lineageTag: d4e6d097-63fc-54ef-8255-19c4cd49406d
+		summarizeBy: none
+		sourceColumn: Timestamp Status Label
+
+	column 'Timestamp Source Label'
+		dataType: string
+		lineageTag: e1516c11-0190-55c3-b726-b5a99e45dc26
+		summarizeBy: none
+		sourceColumn: Timestamp Source Label
+
+	partition 'Booking Timestamp' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_bookingtimestamps?$select=msdyn_bookingtimestampid,_msdyn_booking_value,msdyn_systemstatus,msdyn_timestamptime,msdyn_timestampsource", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_bookingtimestampid", "_msdyn_booking_value", "msdyn_systemstatus", "msdyn_timestamptime", "msdyn_timestampsource"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_bookingtimestampid", "Timestamp Id"}, {"_msdyn_booking_value", "Booking Id"}, {"msdyn_systemstatus", "Timestamp Status"}, {"msdyn_timestamptime", "Timestamp"}, {"msdyn_timestampsource", "Timestamp Source"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Timestamp Id", type text}, {"Booking Id", type text}, {"Timestamp Status", Int64.Type}, {"Timestamp", type datetime}, {"Timestamp Source", Int64.Type}}),
+			    Sorted = Table.Buffer(Table.Sort(Typed, {{"Booking Id", Order.Ascending}, {"Timestamp", Order.Ascending}})),
+			    Indexed = Table.AddIndexColumn(Sorted, "Seq", 0, 1, Int64.Type),
+			    NextRows = Table.RenameColumns(Table.SelectColumns(Table.TransformColumns(Indexed, {{"Seq", each _ - 1, Int64.Type}}), {"Seq", "Booking Id", "Timestamp"}), {{"Booking Id", "Next Booking Id"}, {"Timestamp", "Next Timestamp"}}),
+			    NextJoin = Table.NestedJoin(Indexed, {"Seq"}, NextRows, {"Seq"}, "n", JoinKind.LeftOuter),
+			    NextExpand = Table.ExpandTableColumn(NextJoin, "n", {"Next Booking Id", "Next Timestamp"}),
+			    Segments = Table.AddColumn(NextExpand, "Segment Minutes", each if [Next Booking Id] = [Booking Id] and [Next Timestamp] <> null and [Timestamp] <> null then Duration.TotalMinutes([Next Timestamp] - [Timestamp]) else 0, type number),
+			    Trimmed = Table.RemoveColumns(Segments, {"Seq", "Next Booking Id"}),
+			    LabelTimestampStatus = Table.AddColumn(Trimmed, "Timestamp Status Label", each if [Timestamp Status] = null then null else Record.FieldOrDefault([#"690970000" = "Scheduled", #"690970001" = "Traveling", #"690970002" = "On Break", #"690970003" = "In Progress", #"690970004" = "Completed", #"690970005" = "Canceled"], Text.From([Timestamp Status]), "Other"), type text),
+			    LabelTimestampSource = Table.AddColumn(LabelTimestampStatus, "Timestamp Source Label", each if [Timestamp Source] = null then null else Record.FieldOrDefault([#"690970000" = "Desktop", #"690970001" = "Mobile"], Text.From([Timestamp Source]), "Other"), type text)
+			in
+			    LabelTimestampSource

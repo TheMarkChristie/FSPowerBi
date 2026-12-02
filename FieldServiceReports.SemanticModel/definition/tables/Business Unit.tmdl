@@ -1,0 +1,26 @@
+table 'Business Unit'
+	lineageTag: b4c7b517-6cb3-5c6e-9c17-a5e07f4df530
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 906a5d0a-09d5-5577-a224-2824c484c621
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Business Unit'
+		dataType: string
+		lineageTag: 7d9954bc-8a61-5553-94b8-03ec3926f3ce
+		summarizeBy: none
+		sourceColumn: Business Unit
+
+	partition 'Business Unit' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "businessunits?$select=businessunitid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"businessunitid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"businessunitid", "Business Unit Id"}, {"name", "Business Unit"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Business Unit Id", type text}, {"Business Unit", type text}})
+			in
+			    Typed

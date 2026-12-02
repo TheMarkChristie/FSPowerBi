@@ -1,0 +1,91 @@
+table RTV
+	lineageTag: 3ec6830f-8c69-571c-b416-564879f50830
+
+	column 'RTV Id'
+		dataType: string
+		isHidden
+		lineageTag: ac6159b1-5d19-5125-af11-1e454c8cf3ca
+		summarizeBy: none
+		sourceColumn: RTV Id
+
+	column RTV
+		dataType: string
+		lineageTag: b8335180-fd49-51a5-ab72-0046c5361a0c
+		summarizeBy: none
+		sourceColumn: RTV
+
+	column 'System Status'
+		dataType: int64
+		isHidden
+		lineageTag: 6f0ebd92-f4e8-5887-a0cb-91f89f4dbc56
+		summarizeBy: none
+		sourceColumn: System Status
+
+	column 'Vendor Id'
+		dataType: string
+		isHidden
+		lineageTag: 2fd263a2-6b79-5ffd-8b87-1d92296b1eec
+		summarizeBy: none
+		sourceColumn: Vendor Id
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: a6d31258-ccf5-56b4-9793-f6cbb618c128
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 1be707a1-6a5c-5c5a-8b80-f542875165e3
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Return Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 82565749-17ae-596b-a26d-3a1503d7e811
+		summarizeBy: none
+		sourceColumn: Return Date
+
+	column 'Created On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: f812ed22-e2f2-5004-b2ec-179bb4089526
+		summarizeBy: none
+		sourceColumn: Created On
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 58ca4a2c-625b-5dcd-a55e-84c12e700b77
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: d5266e86-6a9d-5c1b-92a2-4dc06d663aa1
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'System Status Label'
+		dataType: string
+		lineageTag: 7099ef55-454c-5fe4-9d9a-ffffbae4915a
+		summarizeBy: none
+		sourceColumn: System Status Label
+
+	partition RTV = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_rtvs?$select=msdyn_rtvid,msdyn_name,msdyn_systemstatus,_msdyn_vendor_value,_msdyn_workorder_value,msdyn_totalamount,msdyn_returndate,createdon,_owningbusinessunit_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_rtvid", "msdyn_name", "msdyn_systemstatus", "_msdyn_vendor_value", "_msdyn_workorder_value", "msdyn_totalamount", "msdyn_returndate", "createdon", "_owningbusinessunit_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_rtvid", "RTV Id"}, {"msdyn_name", "RTV"}, {"msdyn_systemstatus", "System Status"}, {"_msdyn_vendor_value", "Vendor Id"}, {"_msdyn_workorder_value", "Work Order Id"}, {"msdyn_totalamount", "Total Amount"}, {"msdyn_returndate", "Return Date"}, {"createdon", "Created On"}, {"_owningbusinessunit_value", "Business Unit Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"RTV Id", type text}, {"RTV", type text}, {"System Status", Int64.Type}, {"Vendor Id", type text}, {"Work Order Id", type text}, {"Total Amount", Currency.Type}, {"Return Date", type datetime}, {"Created On", type datetime}, {"Business Unit Id", type text}}),
+			    KeyCreatedDate = Table.AddColumn(Typed, "Created Date", each Date.From([Created On]), type date),
+			    LabelSystemStatus = Table.AddColumn(KeyCreatedDate, "System Status Label", each if [System Status] = null then null else Record.FieldOrDefault([#"690970000" = "Draft", #"690970001" = "Approved", #"690970002" = "Shipped", #"690970003" = "Received", #"690970004" = "Canceled"], Text.From([System Status]), "Other"), type text)
+			in
+			    LabelSystemStatus

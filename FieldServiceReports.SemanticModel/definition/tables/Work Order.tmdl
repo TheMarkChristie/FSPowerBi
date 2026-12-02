@@ -1,0 +1,265 @@
+table 'Work Order'
+	lineageTag: d1c6b399-8d59-50df-9fbd-9915d49dc0ee
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: 91eed4c8-a4ea-58fb-8fe9-66b7c708533c
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Work Order'
+		dataType: string
+		lineageTag: 1aedcca6-f3ae-5d3d-97bd-9f2adcde88ef
+		summarizeBy: none
+		sourceColumn: Work Order
+
+	column 'System Status'
+		dataType: int64
+		isHidden
+		lineageTag: efdc0034-cb7c-52b4-a2dd-4c0ede607a4c
+		summarizeBy: none
+		sourceColumn: System Status
+
+	column 'Work Order Type Id'
+		dataType: string
+		isHidden
+		lineageTag: 92fc703a-f155-576a-a716-44a09324f5b9
+		summarizeBy: none
+		sourceColumn: Work Order Type Id
+
+	column 'Priority Id'
+		dataType: string
+		isHidden
+		lineageTag: acdabc50-b624-5001-be4f-849886fa9917
+		summarizeBy: none
+		sourceColumn: Priority Id
+
+	column 'Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 24f42ad2-09e9-527e-b13d-857837d7cb31
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column 'Territory Id'
+		dataType: string
+		isHidden
+		lineageTag: eb2f2c76-1d08-506a-b6e9-1d4c15e62383
+		summarizeBy: none
+		sourceColumn: Territory Id
+
+	column 'Agreement Id'
+		dataType: string
+		isHidden
+		lineageTag: d5c1d65f-c5d2-5e52-b7d9-07e233c563d4
+		summarizeBy: none
+		sourceColumn: Agreement Id
+
+	column 'Opportunity Id'
+		dataType: string
+		isHidden
+		lineageTag: 89baea55-ad51-5cdf-b0a4-654049500251
+		summarizeBy: none
+		sourceColumn: Opportunity Id
+
+	column 'Parent Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: aabaca5e-ac65-580f-86ee-d69070b16617
+		summarizeBy: none
+		sourceColumn: Parent Work Order Id
+
+	column 'Time From Promised'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 2e08089e-0a9a-5b40-b4a3-f61e45ec6993
+		summarizeBy: none
+		sourceColumn: Time From Promised
+
+	column 'Time To Promised'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 09bad8a5-ce6b-530e-ba07-66497c4fa86e
+		summarizeBy: none
+		sourceColumn: Time To Promised
+
+	column 'First Arrived On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: f38c07d9-ef6c-5db1-8f17-9f9e4ab52d66
+		summarizeBy: none
+		sourceColumn: First Arrived On
+
+	column 'Completed On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: d05509ce-dd41-5ca1-a117-3e309eeafa23
+		summarizeBy: none
+		sourceColumn: Completed On
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: d09ad24b-59cd-5828-b391-92446e666bb9
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column 'Subtotal Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 1ce8b2d5-9e8e-58d9-9aed-02d1bbea5c91
+		summarizeBy: none
+		sourceColumn: Subtotal Amount
+
+	column 'Arrival KPI Id'
+		dataType: string
+		isHidden
+		lineageTag: b04d692d-0ec4-5159-95c6-e7445cf52c1d
+		summarizeBy: none
+		sourceColumn: Arrival KPI Id
+
+	column 'Resolution KPI Id'
+		dataType: string
+		isHidden
+		lineageTag: fe008df9-908d-5fb7-819c-600428bfe70d
+		summarizeBy: none
+		sourceColumn: Resolution KPI Id
+
+	column 'Created On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: f506ed0d-ee94-5698-90f7-fc7565c4447d
+		summarizeBy: none
+		sourceColumn: Created On
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 0af75266-cbf4-5aa8-9b2a-69fca8981b98
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: a6148a75-5dcd-51a3-a9df-a3b3c2e28166
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'Completed Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 263e8735-64d5-53fa-afab-b3e9d1c2c4bc
+		summarizeBy: none
+		sourceColumn: Completed Date
+
+	column 'Promised Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 3c1d545d-a0e8-5b97-9595-ffe9a9f23b66
+		summarizeBy: none
+		sourceColumn: Promised Date
+
+	column 'Arrival KPI Status'
+		dataType: int64
+		isHidden
+		lineageTag: 19a3d4a6-84b0-5a4d-b166-ada9fc6f555c
+		summarizeBy: none
+		sourceColumn: Arrival KPI Status
+
+	column 'Arrival KPI Failure Time'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: d09d6879-a77b-518e-9fa2-4c79207754a1
+		summarizeBy: none
+		sourceColumn: Arrival KPI Failure Time
+
+	column 'Resolution KPI Status'
+		dataType: int64
+		isHidden
+		lineageTag: 8af16078-c14f-5fdd-b9f7-ff31b4e71119
+		summarizeBy: none
+		sourceColumn: Resolution KPI Status
+
+	column 'Resolution KPI Failure Time'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 6aef2ccf-d845-5b5a-9a51-04532edf46ca
+		summarizeBy: none
+		sourceColumn: Resolution KPI Failure Time
+
+	column 'Has Follow Up'
+		dataType: boolean
+		lineageTag: 9c04fe10-12e5-5357-9c49-6fbc3a3c7476
+		summarizeBy: none
+		sourceColumn: Has Follow Up
+
+	column 'Organisational Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: a0ea8841-9fe7-5b77-bf7e-9dff1c069dc9
+		summarizeBy: none
+		sourceColumn: Organisational Unit Id
+
+	column 'System Status Label'
+		dataType: string
+		lineageTag: c97b5451-6e03-5029-af87-46527407bf34
+		summarizeBy: none
+		sourceColumn: System Status Label
+
+	column 'Arrival KPI Status Label'
+		dataType: string
+		lineageTag: 1c79e68f-fabb-5400-8663-e1b837b0e23e
+		summarizeBy: none
+		sourceColumn: Arrival KPI Status Label
+
+	column 'Resolution KPI Status Label'
+		dataType: string
+		lineageTag: 2b907561-a951-56bd-88f3-a32ecfc085df
+		summarizeBy: none
+		sourceColumn: Resolution KPI Status Label
+
+	column 'Profitability Band' =
+			VAR p = [Job Profitability %]
+			RETURN IF(ISBLANK(p), "No revenue", SWITCH(TRUE(), p < 0, "Loss", p < 0.1, "0-10%", p < 0.2, "10-20%", p < 0.35, "20-35%", p < 0.5, "35-50%", "50%+"))
+		dataType: string
+		isDataTypeInferred
+		lineageTag: f6a5a250-9e6c-5fb3-8413-4e65958ff383
+		summarizeBy: none
+
+	partition 'Work Order' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_workorders?$select=msdyn_workorderid,msdyn_name,msdyn_systemstatus,_msdyn_workordertype_value,_msdyn_priority_value,_msdyn_serviceaccount_value,_msdyn_serviceterritory_value,_msdyn_agreement_value,_msdyn_opportunityid_value,_msdyn_parentworkorder_value,msdyn_timefrompromised,msdyn_timetopromised,msdyn_firstarrivedon,msdyn_completedon,msdyn_totalamount,msdyn_subtotalamount,_msdyn_workorderarrivaltimekpiid_value,_msdyn_workorderresolutionkpiid_value,createdon,_owningbusinessunit_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_workorderid", "msdyn_name", "msdyn_systemstatus", "_msdyn_workordertype_value", "_msdyn_priority_value", "_msdyn_serviceaccount_value", "_msdyn_serviceterritory_value", "_msdyn_agreement_value", "_msdyn_opportunityid_value", "_msdyn_parentworkorder_value", "msdyn_timefrompromised", "msdyn_timetopromised", "msdyn_firstarrivedon", "msdyn_completedon", "msdyn_totalamount", "msdyn_subtotalamount", "_msdyn_workorderarrivaltimekpiid_value", "_msdyn_workorderresolutionkpiid_value", "createdon", "_owningbusinessunit_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_workorderid", "Work Order Id"}, {"msdyn_name", "Work Order"}, {"msdyn_systemstatus", "System Status"}, {"_msdyn_workordertype_value", "Work Order Type Id"}, {"_msdyn_priority_value", "Priority Id"}, {"_msdyn_serviceaccount_value", "Account Id"}, {"_msdyn_serviceterritory_value", "Territory Id"}, {"_msdyn_agreement_value", "Agreement Id"}, {"_msdyn_opportunityid_value", "Opportunity Id"}, {"_msdyn_parentworkorder_value", "Parent Work Order Id"}, {"msdyn_timefrompromised", "Time From Promised"}, {"msdyn_timetopromised", "Time To Promised"}, {"msdyn_firstarrivedon", "First Arrived On"}, {"msdyn_completedon", "Completed On"}, {"msdyn_totalamount", "Total Amount"}, {"msdyn_subtotalamount", "Subtotal Amount"}, {"_msdyn_workorderarrivaltimekpiid_value", "Arrival KPI Id"}, {"_msdyn_workorderresolutionkpiid_value", "Resolution KPI Id"}, {"createdon", "Created On"}, {"_owningbusinessunit_value", "Business Unit Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Work Order Id", type text}, {"Work Order", type text}, {"System Status", Int64.Type}, {"Work Order Type Id", type text}, {"Priority Id", type text}, {"Account Id", type text}, {"Territory Id", type text}, {"Agreement Id", type text}, {"Opportunity Id", type text}, {"Parent Work Order Id", type text}, {"Time From Promised", type datetime}, {"Time To Promised", type datetime}, {"First Arrived On", type datetime}, {"Completed On", type datetime}, {"Total Amount", Currency.Type}, {"Subtotal Amount", Currency.Type}, {"Arrival KPI Id", type text}, {"Resolution KPI Id", type text}, {"Created On", type datetime}, {"Business Unit Id", type text}}),
+			    ArrivalSla = Table.RenameColumns(Table.TransformColumnTypes(Table.SelectColumns(OData.Feed(ApiBase & "slakpiinstances?$select=slakpiinstanceid,status,failuretime", null, [Implementation = "2.0"]), {"slakpiinstanceid", "status", "failuretime"}), {{"slakpiinstanceid", type text}, {"status", Int64.Type}, {"failuretime", type datetime}}), {{"slakpiinstanceid", "Arrival KPI Id"}, {"status", "Arrival KPI Status"}, {"failuretime", "Arrival KPI Failure Time"}}),
+			    ArrivalJoin = Table.NestedJoin(Typed, {"Arrival KPI Id"}, ArrivalSla, {"Arrival KPI Id"}, "k", JoinKind.LeftOuter),
+			    ArrivalExpand = Table.ExpandTableColumn(ArrivalJoin, "k", {"Arrival KPI Status", "Arrival KPI Failure Time"}),
+			    ResolutionSla = Table.RenameColumns(Table.TransformColumnTypes(Table.SelectColumns(OData.Feed(ApiBase & "slakpiinstances?$select=slakpiinstanceid,status,failuretime", null, [Implementation = "2.0"]), {"slakpiinstanceid", "status", "failuretime"}), {{"slakpiinstanceid", type text}, {"status", Int64.Type}, {"failuretime", type datetime}}), {{"slakpiinstanceid", "Resolution KPI Id"}, {"status", "Resolution KPI Status"}, {"failuretime", "Resolution KPI Failure Time"}}),
+			    ResolutionJoin = Table.NestedJoin(ArrivalExpand, {"Resolution KPI Id"}, ResolutionSla, {"Resolution KPI Id"}, "k", JoinKind.LeftOuter),
+			    ResolutionExpand = Table.ExpandTableColumn(ResolutionJoin, "k", {"Resolution KPI Status", "Resolution KPI Failure Time"}),
+			    FollowUpParents = Table.RenameColumns(Table.Distinct(Table.SelectRows(Table.SelectColumns(Typed, {"Parent Work Order Id"}), each [Parent Work Order Id] <> null)), {{"Parent Work Order Id", "Work Order Id"}}),
+			    FollowUpJoin = Table.NestedJoin(ResolutionExpand, {"Work Order Id"}, FollowUpParents, {"Work Order Id"}, "f", JoinKind.LeftOuter),
+			    FollowUpFlag = Table.AddColumn(FollowUpJoin, "Has Follow Up", each Table.RowCount([f]) > 0, type logical),
+			    FollowUpDone = Table.RemoveColumns(FollowUpFlag, {"f"}),
+			    Bookings = Table.SelectRows(Table.TransformColumnTypes(Table.RenameColumns(Table.SelectColumns(OData.Feed(ApiBase & "bookableresourcebookings?$select=_msdyn_workorder_value,_resource_value,starttime", null, [Implementation = "2.0"]), {"_msdyn_workorder_value", "_resource_value", "starttime"}), {{"_msdyn_workorder_value", "msdyn_workorder"}, {"_resource_value", "resource"}}), {{"msdyn_workorder", type text}, {"resource", type text}, {"starttime", type datetime}}), each [msdyn_workorder] <> null and [starttime] <> null),
+			    LatestBooking = Table.Group(Bookings, {"msdyn_workorder"}, {{"Last Resource Id", each Table.Max(_, "starttime")[resource], type nullable text}}),
+			    ResourceUnits = Table.RenameColumns(Table.TransformColumnTypes(Table.RenameColumns(Table.SelectColumns(OData.Feed(ApiBase & "bookableresources?$select=bookableresourceid,_msdyn_organizationalunit_value", null, [Implementation = "2.0"]), {"bookableresourceid", "_msdyn_organizationalunit_value"}), {{"_msdyn_organizationalunit_value", "msdyn_organizationalunit"}}), {{"bookableresourceid", type text}, {"msdyn_organizationalunit", type text}}), {{"bookableresourceid", "Last Resource Id"}, {"msdyn_organizationalunit", "Organisational Unit Id"}}),
+			    LatestUnit = Table.RenameColumns(Table.ExpandTableColumn(Table.NestedJoin(LatestBooking, {"Last Resource Id"}, ResourceUnits, {"Last Resource Id"}, "u", JoinKind.LeftOuter), "u", {"Organisational Unit Id"}), {{"msdyn_workorder", "Work Order Id"}}),
+			    UnitJoin = Table.NestedJoin(FollowUpDone, {"Work Order Id"}, Table.SelectColumns(LatestUnit, {"Work Order Id", "Organisational Unit Id"}), {"Work Order Id"}, "o", JoinKind.LeftOuter),
+			    UnitExpand = Table.ExpandTableColumn(UnitJoin, "o", {"Organisational Unit Id"}),
+			    KeyCreatedDate = Table.AddColumn(UnitExpand, "Created Date", each Date.From([Created On]), type date),
+			    KeyCompletedDate = Table.AddColumn(KeyCreatedDate, "Completed Date", each Date.From([Completed On]), type date),
+			    KeyPromisedDate = Table.AddColumn(KeyCompletedDate, "Promised Date", each Date.From([Time To Promised]), type date),
+			    LabelSystemStatus = Table.AddColumn(KeyPromisedDate, "System Status Label", each if [System Status] = null then null else Record.FieldOrDefault([#"690970000" = "Unscheduled", #"690970001" = "Scheduled", #"690970002" = "In Progress", #"690970003" = "Completed", #"690970004" = "Posted", #"690970005" = "Canceled"], Text.From([System Status]), "Other"), type text),
+			    LabelArrivalKPIStatus = Table.AddColumn(LabelSystemStatus, "Arrival KPI Status Label", each if [Arrival KPI Status] = null then null else Record.FieldOrDefault([#"0" = "In Progress", #"1" = "Noncompliant", #"2" = "Nearing Noncompliance", #"3" = "Paused", #"4" = "Succeeded", #"5" = "Canceled"], Text.From([Arrival KPI Status]), "Other"), type text),
+			    LabelResolutionKPIStatus = Table.AddColumn(LabelArrivalKPIStatus, "Resolution KPI Status Label", each if [Resolution KPI Status] = null then null else Record.FieldOrDefault([#"0" = "In Progress", #"1" = "Noncompliant", #"2" = "Nearing Noncompliance", #"3" = "Paused", #"4" = "Succeeded", #"5" = "Canceled"], Text.From([Resolution KPI Status]), "Other"), type text)
+			in
+			    LabelResolutionKPIStatus

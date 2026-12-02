@@ -1,0 +1,108 @@
+table Booking
+	lineageTag: 128dea5b-47c1-5b00-b5f6-fd5714f97aba
+
+	column 'Booking Id'
+		dataType: string
+		isHidden
+		lineageTag: 22ae8b69-d572-57f5-b6ee-065238f6d7e3
+		summarizeBy: none
+		sourceColumn: Booking Id
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: 2f91c072-7a5c-5d7a-a766-de330c2ed89d
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column 'Booking Status Id'
+		dataType: string
+		isHidden
+		lineageTag: 7bbdcbab-f837-55af-a6e1-3684847b7c28
+		summarizeBy: none
+		sourceColumn: Booking Status Id
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: b61a763d-c0e8-56c5-81e8-3bdc6d9b996a
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column Start
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: d396a444-8d57-5bd2-963e-da1414b7c7ad
+		summarizeBy: none
+		sourceColumn: Start
+
+	column End
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 4434cd90-844f-582c-8897-eca6c6288699
+		summarizeBy: none
+		sourceColumn: End
+
+	column Duration
+		dataType: int64
+		lineageTag: 551fd94c-dcab-5c48-9bb5-ec54923c1970
+		summarizeBy: none
+		sourceColumn: Duration
+
+	column 'Estimated Travel Duration'
+		dataType: int64
+		lineageTag: f59aefbd-aaeb-5c38-9057-8ee8282753d4
+		summarizeBy: none
+		sourceColumn: Estimated Travel Duration
+
+	column 'Actual Travel Duration'
+		dataType: int64
+		lineageTag: d8c20eed-ff30-5770-a5b0-1518f1885858
+		summarizeBy: none
+		sourceColumn: Actual Travel Duration
+
+	column 'Actual Arrival Time'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 0fd138d7-32bf-58a3-956a-1cdc5336edae
+		summarizeBy: none
+		sourceColumn: Actual Arrival Time
+
+	column 'Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 139e04b4-4fcc-5ddb-8631-8e470c9d346e
+		summarizeBy: none
+		sourceColumn: Total Cost
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 38523998-96f5-571b-ba8f-c14369dd18f9
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	column 'Has Work Time' = CALCULATE(SUM('Booking Timestamp'[Segment Minutes]), 'Booking Timestamp'[Timestamp Status] = 690970003) > 0
+		dataType: boolean
+		isDataTypeInferred
+		lineageTag: b89d0778-ed0b-5ab5-920f-da4924404a47
+		summarizeBy: none
+
+	column 'Is Completed' = CALCULATE(COUNTROWS('Booking Timestamp'), 'Booking Timestamp'[Timestamp Status] = 690970004) > 0
+		dataType: boolean
+		isDataTypeInferred
+		lineageTag: f51118b4-de66-584a-a4b3-d998df01c7aa
+		summarizeBy: none
+
+	partition Booking = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "bookableresourcebookings?$select=bookableresourcebookingid,_resource_value,_bookingstatus_value,_msdyn_workorder_value,starttime,endtime,duration,msdyn_estimatedtravelduration,msdyn_actualtravelduration,msdyn_actualarrivaltime,msdyn_totalcost", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"bookableresourcebookingid", "_resource_value", "_bookingstatus_value", "_msdyn_workorder_value", "starttime", "endtime", "duration", "msdyn_estimatedtravelduration", "msdyn_actualtravelduration", "msdyn_actualarrivaltime", "msdyn_totalcost"}),
+			    Renamed = Table.RenameColumns(Selected, {{"bookableresourcebookingid", "Booking Id"}, {"_resource_value", "Resource Id"}, {"_bookingstatus_value", "Booking Status Id"}, {"_msdyn_workorder_value", "Work Order Id"}, {"starttime", "Start"}, {"endtime", "End"}, {"duration", "Duration"}, {"msdyn_estimatedtravelduration", "Estimated Travel Duration"}, {"msdyn_actualtravelduration", "Actual Travel Duration"}, {"msdyn_actualarrivaltime", "Actual Arrival Time"}, {"msdyn_totalcost", "Total Cost"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Booking Id", type text}, {"Resource Id", type text}, {"Booking Status Id", type text}, {"Work Order Id", type text}, {"Start", type datetime}, {"End", type datetime}, {"Duration", Int64.Type}, {"Estimated Travel Duration", Int64.Type}, {"Actual Travel Duration", Int64.Type}, {"Actual Arrival Time", type datetime}, {"Total Cost", Currency.Type}}),
+			    KeyStartDate = Table.AddColumn(Typed, "Start Date", each Date.From([Start]), type date)
+			in
+			    KeyStartDate

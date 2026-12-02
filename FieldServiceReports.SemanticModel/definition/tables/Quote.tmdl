@@ -1,0 +1,84 @@
+table Quote
+	lineageTag: 9db32aaa-f632-561f-b81c-2394dfab20aa
+
+	column 'Quote Id'
+		dataType: string
+		isHidden
+		lineageTag: cc5cc493-3111-5362-9da5-80af3d740d14
+		summarizeBy: none
+		sourceColumn: Quote Id
+
+	column Quote
+		dataType: string
+		lineageTag: 23676a17-be9b-5403-bfae-f0ed9d7ee087
+		summarizeBy: none
+		sourceColumn: Quote
+
+	column 'Opportunity Id'
+		dataType: string
+		isHidden
+		lineageTag: 08dd591b-465a-5c39-9ff7-283ab2f1c229
+		summarizeBy: none
+		sourceColumn: Opportunity Id
+
+	column 'Total Amount'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 397661da-b825-522f-89ab-31e9e87aec28
+		summarizeBy: none
+		sourceColumn: Total Amount
+
+	column State
+		dataType: int64
+		isHidden
+		lineageTag: be8d97c2-956f-5203-9a0e-c84395d333e2
+		summarizeBy: none
+		sourceColumn: State
+
+	column 'Status Reason'
+		dataType: int64
+		isHidden
+		lineageTag: 6414a33c-b66b-58b0-bdbd-5759201d83bb
+		summarizeBy: none
+		sourceColumn: Status Reason
+
+	column 'Created On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 92cdb502-6988-5929-b42c-5aa503c7c386
+		summarizeBy: none
+		sourceColumn: Created On
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 66f0992c-ca82-5ff7-b8a6-85d24cad5bce
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'State Label'
+		dataType: string
+		lineageTag: ebeb7c29-b6d9-5c73-bbd7-4b2a1cfd9cf5
+		summarizeBy: none
+		sourceColumn: State Label
+
+	column 'Status Reason Label'
+		dataType: string
+		lineageTag: d65ab3f3-185e-55ca-ac82-79a16b02f47f
+		summarizeBy: none
+		sourceColumn: Status Reason Label
+
+	partition Quote = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "quotes?$select=quoteid,name,_opportunityid_value,totalamount,statecode,statuscode,createdon", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"quoteid", "name", "_opportunityid_value", "totalamount", "statecode", "statuscode", "createdon"}),
+			    Renamed = Table.RenameColumns(Selected, {{"quoteid", "Quote Id"}, {"name", "Quote"}, {"_opportunityid_value", "Opportunity Id"}, {"totalamount", "Total Amount"}, {"statecode", "State"}, {"statuscode", "Status Reason"}, {"createdon", "Created On"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Quote Id", type text}, {"Quote", type text}, {"Opportunity Id", type text}, {"Total Amount", Currency.Type}, {"State", Int64.Type}, {"Status Reason", Int64.Type}, {"Created On", type datetime}}),
+			    KeyCreatedDate = Table.AddColumn(Typed, "Created Date", each Date.From([Created On]), type date),
+			    LabelState = Table.AddColumn(KeyCreatedDate, "State Label", each if [State] = null then null else Record.FieldOrDefault([#"0" = "Draft", #"1" = "Active", #"2" = "Won", #"3" = "Closed"], Text.From([State]), "Other"), type text),
+			    LabelStatusReason = Table.AddColumn(LabelState, "Status Reason Label", each if [Status Reason] = null then null else Record.FieldOrDefault([#"1" = "In Progress", #"2" = "In Progress", #"3" = "Open", #"4" = "Won", #"5" = "Lost", #"6" = "Canceled", #"7" = "Revised", #"273379001" = "Awaiting Approval", #"273379002" = "Approval Given", #"273379003" = "Approval Rejected"], Text.From([Status Reason]), "Other"), type text)
+			in
+			    LabelStatusReason

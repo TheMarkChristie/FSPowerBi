@@ -1,0 +1,89 @@
+table Agreement
+	lineageTag: 63517059-3d11-5b14-9a4f-12f57b311492
+
+	column 'Agreement Id'
+		dataType: string
+		isHidden
+		lineageTag: e95bbdd3-0e3a-55e8-874f-e674fcea04fb
+		summarizeBy: none
+		sourceColumn: Agreement Id
+
+	column Agreement
+		dataType: string
+		lineageTag: 1fed3b12-5485-5cb7-8b36-385655fdea7b
+		summarizeBy: none
+		sourceColumn: Agreement
+
+	column 'System Status'
+		dataType: int64
+		isHidden
+		lineageTag: 5d26b698-06ef-5d0e-a9d4-098cf2b5df39
+		summarizeBy: none
+		sourceColumn: System Status
+
+	column 'Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 24b21029-7c06-5d09-af0d-784210d2b94b
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column 'Billing Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 8dff016d-02ff-5e0e-9ce2-831d318c3e0d
+		summarizeBy: none
+		sourceColumn: Billing Account Id
+
+	column 'Territory Id'
+		dataType: string
+		isHidden
+		lineageTag: 374e11f0-2e5d-5c97-9dff-d78baf61ed77
+		summarizeBy: none
+		sourceColumn: Territory Id
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 20d62fa4-5d45-5897-9135-ee7b8158fc57
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	column 'End Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 93e45042-9f8c-5ed3-8005-8a21da81c979
+		summarizeBy: none
+		sourceColumn: End Date
+
+	column 'Date Canceled'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 004afaa1-65fa-5d36-bcc0-ad99232dd4a1
+		summarizeBy: none
+		sourceColumn: Date Canceled
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: 31cac798-20d1-537d-8e2b-ecdd6f611974
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'System Status Label'
+		dataType: string
+		lineageTag: 7974bd71-184b-54df-a5c2-44b0187a27fd
+		summarizeBy: none
+		sourceColumn: System Status Label
+
+	partition Agreement = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_agreements?$select=msdyn_agreementid,msdyn_name,msdyn_systemstatus,_msdyn_serviceaccount_value,_msdyn_billingaccount_value,_msdyn_serviceterritory_value,msdyn_startdate,msdyn_enddate,msdyn_datecanceled,_owningbusinessunit_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_agreementid", "msdyn_name", "msdyn_systemstatus", "_msdyn_serviceaccount_value", "_msdyn_billingaccount_value", "_msdyn_serviceterritory_value", "msdyn_startdate", "msdyn_enddate", "msdyn_datecanceled", "_owningbusinessunit_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_agreementid", "Agreement Id"}, {"msdyn_name", "Agreement"}, {"msdyn_systemstatus", "System Status"}, {"_msdyn_serviceaccount_value", "Account Id"}, {"_msdyn_billingaccount_value", "Billing Account Id"}, {"_msdyn_serviceterritory_value", "Territory Id"}, {"msdyn_startdate", "Start Date"}, {"msdyn_enddate", "End Date"}, {"msdyn_datecanceled", "Date Canceled"}, {"_owningbusinessunit_value", "Business Unit Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Agreement Id", type text}, {"Agreement", type text}, {"System Status", Int64.Type}, {"Account Id", type text}, {"Billing Account Id", type text}, {"Territory Id", type text}, {"Start Date", type datetime}, {"End Date", type datetime}, {"Date Canceled", type datetime}, {"Business Unit Id", type text}}),
+			    LabelSystemStatus = Table.AddColumn(Typed, "System Status Label", each if [System Status] = null then null else Record.FieldOrDefault([#"690970000" = "Estimate", #"690970001" = "Active", #"690970002" = "Expired", #"690970003" = "Canceled"], Text.From([System Status]), "Other"), type text)
+			in
+			    LabelSystemStatus

@@ -1,0 +1,26 @@
+table Characteristic
+	lineageTag: 7708ee82-6b82-5adb-b832-541f7648db02
+
+	column 'Characteristic Id'
+		dataType: string
+		isHidden
+		lineageTag: cceca866-52fb-54c3-af07-5435ff2be5a1
+		summarizeBy: none
+		sourceColumn: Characteristic Id
+
+	column Characteristic
+		dataType: string
+		lineageTag: d0d7b7fa-636f-5763-9507-d85209753894
+		summarizeBy: none
+		sourceColumn: Characteristic
+
+	partition Characteristic = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "characteristics?$select=characteristicid,name", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"characteristicid", "name"}),
+			    Renamed = Table.RenameColumns(Selected, {{"characteristicid", "Characteristic Id"}, {"name", "Characteristic"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Characteristic Id", type text}, {"Characteristic", type text}})
+			in
+			    Typed

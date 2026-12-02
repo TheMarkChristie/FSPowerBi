@@ -1,0 +1,44 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+
+ref table 'Business Unit'
+ref table 'Organisational Unit'
+ref table Territory
+ref table Account
+ref table Vendor
+ref table Product
+ref table Warehouse
+ref table Resource
+ref table 'Work Order Type'
+ref table Priority
+ref table 'Booking Status'
+ref table Characteristic
+ref table 'Rating Value'
+ref table 'Resource Territory'
+ref table 'Work Order'
+ref table Booking
+ref table 'Booking Timestamp'
+ref table 'Booking Journal'
+ref table 'Work Order Product'
+ref table 'Work Order Service'
+ref table Opportunity
+ref table Quote
+ref table Agreement
+ref table 'Agreement Visit'
+ref table 'Agreement Invoice Date'
+ref table Stock
+ref table 'Purchase Order Line'
+ref table 'Resource Skill'
+ref table 'Time Off'
+ref table RMA
+ref table 'RMA Line'
+ref table RTV
+ref table 'RTV Line'
+ref table Date
+ref table _Measures
+
+ref expression EnvironmentUrl
+ref expression EnvironmentHost
+ref expression ApiBase

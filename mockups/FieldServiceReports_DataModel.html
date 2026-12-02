@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Service Reports - Data Model</title>
+<link rel="stylesheet" href="assets/proximo3.css">
+<style>
+  body{margin:0;background:var(--p3-grey-100);color:var(--p3-ink);font-family:var(--p3-font-body);font-size:13px;line-height:1.5}
+  .top{background:var(--p3-charcoal);color:#fff;display:flex;align-items:center;gap:24px;padding:12px 24px}
+  .top img{height:30px}.top h1{font-family:var(--p3-font-display);font-size:18px;margin:0;font-weight:500;color:#fff}
+  .top .sub{margin-left:auto;color:var(--p3-grey-300);font-size:12px}
+  main{max-width:1300px;margin:0 auto;padding:20px 24px 40px}
+  h2{font-family:var(--p3-font-display);font-weight:500;font-size:21px;margin:32px 0 6px;color:var(--p3-ink)}
+  h2::after{content:"";display:block;width:40px;height:4px;background:var(--p3-red);border-radius:2px;margin-top:6px}
+  .card{background:#fff;border-radius:12px;box-shadow:var(--p3-shadow-card);padding:16px;margin-top:12px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th{background:var(--p3-charcoal);color:#fff;text-align:left;padding:7px 8px;font-size:11px}
+  td{padding:6px 8px;border-bottom:1px solid var(--p3-grey-200);vertical-align:top}
+  tr:nth-child(even) td{background:#fafafa}
+  code{font-family:Consolas,monospace;font-size:11.5px;background:var(--p3-grey-100);padding:1px 4px;border-radius:3px}
+  pre{background:var(--p3-charcoal);color:#fff;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:11.5px;margin:6px 0 0}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid var(--p3-grey-300)}
+  .tag.f{background:var(--p3-charcoal);color:#fff;border-color:var(--p3-charcoal)}
+  .tag.d{background:var(--p3-pink-light);border-color:var(--p3-pink-light);color:var(--p3-charcoal)}
+  .tag.b{background:#fff;color:var(--p3-charcoal)}
+  .note{border-left:4px solid var(--p3-red);background:#fff;padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+  svg text{font-family:var(--p3-font-body)}
+  footer{background:var(--p3-charcoal);color:var(--p3-grey-300);padding:14px 24px;font-size:12px;display:flex;gap:16px;align-items:center}footer img{height:24px}
+</style>
+</head>
+<body>
+<header class="top"><img src="assets/logo/proximo3-logo-inverted.svg" alt="Proximo 3"><h1>Field Service Reports: data model</h1><span class="sub">Design for confirmation. Nothing is built yet.</span></header>
+<main>
+
+<div class="note"><b>Design record.</b> The built model has moved on from this page: SLA KPI tables are merged into the work order, invoice setups and RMA receipts are folded into other tables, and every date relationship is inactive. The current reference is generated from the build: <code>Z:\Proximo3General\FieldServicePowerBI\README.md</code>.</div>
+<h2>1. Shape of the model</h2>
+<div class="card">
+<p style="margin:0">A star schema: <b>facts</b> in the middle, <b>dimensions</b> around them. The three page slicers (business unit, organisational unit, territory) and the date range are dimensions, so one slicer filters every fact that relates to it. Every relationship is many-to-one and filters one way, from dimension to fact. The only exception is the resource and territory link, described in section 4.</p>
+<div id="diagram" style="margin-top:12px"></div>
+<p style="margin:6px 0 0;font-size:11px;color:var(--p3-grey-500)">Dark boxes are facts. Pink boxes are dimensions. White boxes are bridge or helper tables. Lines are the relationships in section 4.</p>
+</div>
+
+<h2>2. Tables to load and the columns we keep</h2>
+<p style="margin:0">Only these tables and columns are loaded. Everything else is dropped in Power Query before it reaches the model. The Dataverse connector is used in Import mode, with a choice-label table loaded once for the status columns we show. Columns marked † are standard Dataverse columns that the Field Service reference does not list, so they are confirmed against a live environment before the build.</p>
+
+<div class="card"><table id="tbl"></table></div>
+
+<h2>3. Decisions the model depends on</h2>
+<div class="card"><table>
+<tr><th>Question</th><th>Answer in this design</th></tr>
+<tr><td><b>Organisational unit on a work order</b></td><td>The work order table has no organisational unit column. Power Query adds one: the organisational unit of the resource on the work order's latest booking. Unbooked work orders show as <code>Unassigned</code>. The slicer then filters work orders, bookings and resources the same way.</td></tr>
+<tr><td><b>Business unit</b></td><td>Taken from the owning business unit† on each fact (work order, agreement, opportunity, RMA, RTV, resource). It is one shared dimension, so one slicer filters all pages.</td></tr>
+<tr><td><b>Territory</b></td><td>Work orders and agreements carry <code>msdyn_serviceterritory</code>. Resources join through the resource territory bridge. RMA and RTV take the territory of their work order. Opportunities take the territory of the account's service territory if present, otherwise the linked work order; confirm against live data. Stock is held by warehouse, which has no territory, so the stock page responds to the warehouse slicer and not the territory slicer.</td></tr>
+<tr><td><b>SLA</b></td><td>A work order has two SLA KPI instance lookups: <code>msdyn_workorderarrivaltimekpiid</code> and <code>msdyn_workorderresolutionkpiid</code>. We load the SLA KPI instance table twice, as arrival and resolution, so each has its own met, warning and failed status.</td></tr>
+<tr><td><b>Actual time on a job</b></td><td>Taken from <code>msdyn_bookingtimestamp</code>, the log written every time a booking changes status. Power Query sorts each booking's timestamps by time and measures each one to the next, so every segment has a status and a length: Traveling (690970001), On Break (690970002), In Progress (690970003). Completed (690970004) ends the booking. Work time is the In Progress segments, travel time is the Traveling segments. Open bookings are excluded from variance measures. Caveats: engineers who never change status give no timestamps, and a booking changed in bulk from the schedule board gives near-zero segments. Each timestamp carries its source (desktop or mobile), so the report can show how much of the data comes from the mobile app.</td></tr>
+<tr><td><b>Cost of a job</b></td><td>Revenue is the used product and service lines (line status 690970001). Cost is labour from booking journals (working hours, overtime, travel journal types) plus the cost on used product lines plus the cost on used service lines that are not labour. Service lines usually carry a standard cost for the same time the journals already cost, so counting both double counts labour. This design counts labour once, from the journals, and leaves the service line cost out of totals. A switch measure lets a user choose line cost instead if their organisation does not generate booking journals.</td></tr>
+<tr><td><b>Dates</b></td><td>One generated Date table. Work orders use created date for the active relationship. Completed, promised and first arrived dates are inactive relationships used by measures, so one date slicer works everywhere.</td></tr>
+<tr><td><b>Demand for stock</b></td><td>Future demand is the estimate quantity on work order product lines whose work order is not yet completed or cancelled. This assumes those lines carry a warehouse; where they do not, demand shows by product only.</td></tr>
+<tr><td><b>Money</b></td><td>Base currency amounts only. Multi-currency tenants need an exchange-rate step added to the build.</td></tr>
+</table></div>
+
+<h2>4. Relationships</h2>
+<div class="card"><table id="rel"></table></div>
+
+<h2>5. Measures</h2>
+<p style="margin:0">All measures sit in one <code>_Measures</code> table, grouped in display folders by page. The names below are final. The DAX is the intended logic, written against the model above.</p>
+<div class="card"><table id="meas"></table></div>
+<div class="note"><b>Status values.</b> Measures compare choice columns by their integer value, never by label, as the Field Service rules require. For example work order system status 690970003 is Completed and 690970005 is Canceled.</div>
+
+<h2>6. Build order</h2>
+<div class="card"><table>
+<tr><th>Step</th><th>What</th><th>Output</th></tr>
+<tr><td>1</td><td>Connect to Dataverse (TDS or the Dataverse connector) with an environment URL parameter, so anyone can point the report at their own environment.</td><td>Parameter and connection</td></tr>
+<tr><td>2</td><td>One query per table, columns trimmed, choice values kept as integers, a label table for display.</td><td>Power Query</td></tr>
+<tr><td>3</td><td>Date table, work order organisational unit step, resource territory bridge.</td><td>Helper tables</td></tr>
+<tr><td>4</td><td>Relationships and the measure table.</td><td>Model</td></tr>
+<tr><td>5</td><td>Six pages and the model page in Proximo 3 theme (a Power BI theme JSON in the brand colours).</td><td>Report pages</td></tr>
+<tr><td>6</td><td>Test against a populated Field Service environment and the sample data skill, then publish as a Power BI project (PBIP) so the community can open and edit it.</td><td>Free download</td></tr>
+</table></div>
+</main>
+<footer><img src="assets/logo/proximo3-logo-inverted.svg" alt="Proximo 3"><span>Field Service Reports and Dashboards. Free to use. Built by Proximo 3.</span></footer>
+
+<script>
+// ---------------- table inventory ----------------
+const T=[
+// kind, display, source, grain, columns
+['d','Date','Generated','one row per day','Date, Year, Quarter, Month, Month number, Week, Day name, Is future'],
+['d','Business Unit','businessunit','one per business unit','businessunitid, name, parentbusinessunitid†'],
+['d','Organisational Unit','msdyn_organizationalunit','one per unit','msdyn_organizationalunitid, msdyn_name'],
+['d','Territory','territory','one per territory','territoryid, name'],
+['d','Account','account','one per account (customers and vendors)','accountid, name, address1_city†'],
+['d','Product','product','one per product','productid, name, productnumber, currentcost†, producttypecode†'],
+['d','Warehouse','msdyn_warehouse','one per warehouse','msdyn_warehouseid, msdyn_name'],
+['d','Resource','bookableresource','one per bookable resource','bookableresourceid, name, msdyn_organizationalunit, msdyn_hourlyrate, msdyn_targetutilization, resourcetype†'],
+['d','Work Order Type','msdyn_workordertype','one per type','msdyn_workordertypeid, msdyn_name'],
+['d','Priority','msdyn_priority','one per priority','msdyn_priorityid, msdyn_name'],
+['d','Booking Status','bookingstatus','one per status','bookingstatusid, name, status†'],
+['d','Characteristic','characteristic','one per skill','characteristicid, name'],
+['d','Rating Value','ratingvalue','one per proficiency level','ratingvalueid, name, value†'],
+['b','Resource Territory (bridge)','msdyn_resourceterritory','one per resource and territory','msdyn_resource, msdyn_territory'],
+['f','Work Order','msdyn_workorder','one per work order','msdyn_workorderid, msdyn_name, msdyn_systemstatus, msdyn_workordertype, msdyn_priority, msdyn_serviceaccount, msdyn_serviceterritory, msdyn_agreement, msdyn_opportunityid, msdyn_primaryincidenttype, msdyn_timefrompromised, msdyn_timetopromised, msdyn_firstarrivedon, msdyn_completedon, msdyn_totalamount, msdyn_subtotalamount, msdyn_workorderarrivaltimekpiid, msdyn_workorderresolutionkpiid, msdyn_parentworkorder, createdon†, owningbusinessunit†'],
+['f','SLA KPI (arrival)  /  SLA KPI (resolution)','slakpiinstance, loaded twice','one per KPI instance','slakpiinstanceid, status†, failuretime†, warningtime†, succeededon†'],
+['f','Booking','bookableresourcebooking','one per booking','bookableresourcebookingid, resource†, bookingstatus†, starttime†, endtime†, duration†, msdyn_workorder, msdyn_estimatedtravelduration, msdyn_actualtravelduration, msdyn_actualarrivaltime, msdyn_totalcost'],
+['f','Booking Timestamp','msdyn_bookingtimestamp','one per booking status change','msdyn_bookingtimestampid, msdyn_booking, msdyn_systemstatus, msdyn_timestamptime, msdyn_timestampsource  (Power Query adds: next timestamp, segment minutes)'],
+['f','Booking Journal','msdyn_bookingjournal','one per costed time block','msdyn_bookingjournalid, msdyn_booking, msdyn_journaltype, msdyn_starttime, msdyn_endtime, msdyn_duration, msdyn_unitcost, msdyn_totalcost, msdyn_additionalcost, msdyn_billable, msdyn_paytype'],
+['f','Work Order Product','msdyn_workorderproduct','one per product line','msdyn_workorderproductid, msdyn_workorder, msdyn_product, msdyn_warehouse, msdyn_linestatus, msdyn_estimatequantity, msdyn_quantity, msdyn_allocated, msdyn_unitamount, msdyn_unitcost, msdyn_totalcost, msdyn_estimatetotalamount, msdyn_estimatetotalcost'],
+['f','Work Order Service','msdyn_workorderservice','one per service line','msdyn_workorderserviceid, msdyn_workorder, msdyn_service, msdyn_linestatus, msdyn_duration, msdyn_totalamount, msdyn_totalcost, msdyn_estimatetotalamount, msdyn_estimatetotalcost'],
+['f','Opportunity','opportunity','one per opportunity','opportunityid, name, customerid†, estimatedvalue†, estimatedclosedate†, salesstage†, statecode†, owningbusinessunit†'],
+['f','Quote','quote','one per quote','quoteid, name, opportunityid†, totalamount†, statecode†, statuscode†'],
+['f','Agreement','msdyn_agreement','one per agreement','msdyn_agreementid, msdyn_name, msdyn_systemstatus, msdyn_substatus, msdyn_serviceaccount, msdyn_billingaccount, msdyn_serviceterritory, msdyn_startdate, msdyn_enddate, msdyn_datecanceled, owningbusinessunit†'],
+['f','Agreement Visit','msdyn_agreementbookingdate','one per planned visit','msdyn_agreementbookingdateid, msdyn_agreement, msdyn_resource, msdyn_bookingdate†, msdyn_status†'],
+['f','Agreement Invoice','msdyn_agreementinvoicesetup, msdyn_agreementinvoicedate, msdyn_agreementinvoiceproduct','one per invoice date','agreement, invoice date†, product, quantity†, unit amount†  (gives annual contract value)'],
+['f','Stock','msdyn_productinventory','one per product and warehouse','msdyn_product, msdyn_warehouse, msdyn_qtyonhand, msdyn_qtyallocated, msdyn_qtyavailable, msdyn_qtyonorder'],
+['f','Purchase Order Line','msdyn_purchaseorderproduct, msdyn_purchaseorder','one per ordered product','msdyn_purchaseorder, msdyn_product, msdyn_quantity, msdyn_itemstatus, msdyn_dateexpected, msdyn_unitcost'],
+['f','Resource Skill','bookableresourcecharacteristic','one per resource and skill','resource†, characteristic†, ratingvalue†'],
+['f','Time Off','msdyn_timeoffrequest','one per request','msdyn_resource, start†, end†, status†'],
+['f','RMA  /  RMA Line','msdyn_rma, msdyn_rmaproduct','one per RMA, one per line','msdyn_rmaid, msdyn_name, msdyn_systemstatus, msdyn_serviceaccount, msdyn_workorder, msdyn_totalamount, msdyn_daterequested, createdon†  /  msdyn_rma, msdyn_product, msdyn_quantity, msdyn_warehouse†'],
+['f','RTV  /  RTV Line','msdyn_rtv, msdyn_rtvproduct','one per RTV, one per line','msdyn_rtvid, msdyn_name, msdyn_systemstatus, msdyn_vendor, msdyn_workorder, msdyn_totalamount, msdyn_returndate  /  msdyn_rtv, msdyn_product, msdyn_quantity, msdyn_warehouse']
+];
+const kindTag={f:'<span class="tag f">Fact</span>',d:'<span class="tag d">Dimension</span>',b:'<span class="tag b">Bridge</span>'};
+document.getElementById('tbl').innerHTML='<tr><th>Type</th><th>Model table</th><th>Dataverse source</th><th>Grain</th><th>Columns loaded</th></tr>'+
+ T.map(r=>`<tr><td>${kindTag[r[0]]}</td><td><b>${r[1]}</b></td><td><code>${r[2]}</code></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+
+// ---------------- relationships (many -> one) ----------------
+const R=[
+['Work Order','Account','msdyn_serviceaccount','Active'],
+['Work Order','Territory','msdyn_serviceterritory','Active'],
+['Work Order','Work Order Type','msdyn_workordertype','Active'],
+['Work Order','Priority','msdyn_priority','Active'],
+['Work Order','Business Unit','owningbusinessunit†','Active'],
+['Work Order','Organisational Unit','derived in Power Query (see section 3)','Active'],
+['Work Order','Date','createdon†','Active'],
+['Work Order','Date','msdyn_completedon','Inactive, used by USERELATIONSHIP'],
+['Work Order','Date','msdyn_timetopromised','Inactive'],
+['Work Order','Agreement','msdyn_agreement','Active'],
+['Work Order','SLA KPI (arrival)','msdyn_workorderarrivaltimekpiid','Active'],
+['Work Order','SLA KPI (resolution)','msdyn_workorderresolutionkpiid','Active'],
+['Booking','Work Order','msdyn_workorder','Active'],
+['Booking','Resource','resource†','Active'],
+['Booking','Booking Status','bookingstatus†','Active'],
+['Booking Timestamp','Booking','msdyn_booking','Active'],
+['Booking Journal','Booking','msdyn_booking','Active'],
+['Booking','Date','starttime†','Active'],
+['Work Order Product','Work Order','msdyn_workorder','Active'],
+['Work Order Product','Product','msdyn_product','Active'],
+['Work Order Product','Warehouse','msdyn_warehouse','Active'],
+['Work Order Service','Work Order','msdyn_workorder','Active'],
+['Opportunity','Account','customerid†','Active'],
+['Opportunity','Business Unit','owningbusinessunit†','Active'],
+['Quote','Opportunity','opportunityid†','Active'],
+['Agreement','Account','msdyn_serviceaccount','Active'],
+['Agreement','Territory','msdyn_serviceterritory','Active'],
+['Agreement','Business Unit','owningbusinessunit†','Active'],
+['Agreement Visit','Agreement','msdyn_agreement','Active'],
+['Agreement Visit','Date','msdyn_bookingdate†','Active'],
+['Agreement Invoice','Agreement','msdyn_agreement','Active'],
+['Stock','Product','msdyn_product','Active'],
+['Stock','Warehouse','msdyn_warehouse','Active'],
+['Purchase Order Line','Product','msdyn_product','Active'],
+['Resource','Organisational Unit','msdyn_organizationalunit','Active'],
+['Resource','Business Unit','owningbusinessunit†','Active'],
+['Resource Territory (bridge)','Territory','msdyn_territory','Active, Territory filters the bridge'],
+['Resource Territory (bridge)','Resource','msdyn_resource','Active, filters both ways so a territory slicer reaches resources'],
+['Resource Skill','Resource','resource†','Active'],
+['Resource Skill','Characteristic','characteristic†','Active'],
+['Resource Skill','Rating Value','ratingvalue†','Active'],
+['Time Off','Resource','msdyn_resource','Active'],
+['RMA','Account','msdyn_serviceaccount','Active'],
+['RMA','Work Order','msdyn_workorder','Active'],
+['RMA Line','RMA','msdyn_rma','Active'],
+['RMA Line','Product','msdyn_product','Active'],
+['RTV','Account (as vendor)','msdyn_vendor','Active, Account role-played as Vendor'],
+['RTV','Work Order','msdyn_workorder','Active'],
+['RTV Line','RTV','msdyn_rtv','Active'],
+['RTV Line','Product','msdyn_product','Active'],
+['RTV Line','Warehouse','msdyn_warehouse','Active']
+];
+document.getElementById('rel').innerHTML='<tr><th>From (many)</th><th>To (one)</th><th>On column</th><th>State</th></tr>'+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('');
+
+// ---------------- measures ----------------
+const M=[
+['Work orders','Open Work Orders','CALCULATE(COUNTROWS(\'Work Order\'), \'Work Order\'[System Status] IN {690970000,690970001,690970002})'],
+['Work orders','Unscheduled','CALCULATE(COUNTROWS(\'Work Order\'), \'Work Order\'[System Status] = 690970000)'],
+['Work orders','Completed Work Orders','CALCULATE(COUNTROWS(\'Work Order\'), \'Work Order\'[System Status] IN {690970003,690970004}, USERELATIONSHIP(\'Work Order\'[Completed On], \'Date\'[Date]))'],
+['Work orders','First Time Fix %','DIVIDE(CALCULATE(COUNTROWS(\'Work Order\'), \'Work Order\'[System Status] IN {690970003,690970004}, ISBLANK(\'Work Order\'[Parent Work Order]) ), [Completed Work Orders])  -- refined once follow-up logic is confirmed'],
+['Work orders','Avg Hours To First Arrival','AVERAGEX(\'Work Order\', DATEDIFF(\'Work Order\'[Created On], \'Work Order\'[First Arrived On], MINUTE)/60)'],
+['SLA','SLA Met %','DIVIDE(CALCULATE(COUNTROWS(\'SLA KPI (resolution)\'), \'SLA KPI (resolution)\'[Status] = <Succeeded>), COUNTROWS(\'SLA KPI (resolution)\'))  -- status integers confirmed from the live column'],
+['SLA','SLA Breached','CALCULATE(COUNTROWS(\'SLA KPI (resolution)\'), \'SLA KPI (resolution)\'[Status] = <NonCompliant>)'],
+['Work orders','Work Order Hours','DIVIDE(SUMX(FILTER(\'Booking Timestamp\', \'Booking Timestamp\'[System Status] = 690970003), \'Booking Timestamp\'[Segment Minutes]), 60)  -- time in the In Progress status'],
+['Work orders','Travel Hours','DIVIDE(SUMX(FILTER(\'Booking Timestamp\', \'Booking Timestamp\'[System Status] = 690970001), \'Booking Timestamp\'[Segment Minutes]), 60)'],
+['Work orders','Break Hours','DIVIDE(SUMX(FILTER(\'Booking Timestamp\', \'Booking Timestamp\'[System Status] = 690970002), \'Booking Timestamp\'[Segment Minutes]), 60)'],
+['Work orders','Work Order Hours On Completed','[Work Order Hours] restricted to bookings whose last timestamp is Completed (690970004)'],
+['Work orders','Booked Hours On Completed','DIVIDE(CALCULATE(SUM(Booking[Duration]), Booking[Is Completed] = TRUE()), 60)'],
+['Work orders','Time v Allocation %','DIVIDE([Work Order Hours On Completed] - [Booked Hours On Completed], [Booked Hours On Completed])  -- negative = finished early, positive = took longer. Completed bookings only, using timestamps'],
+['Resourcing','Avg Travel Per Engineer Per Day','AVERAGEX(VALUES(Resource[Resource]), DIVIDE([Travel Hours], [Working Days]))  -- the average of each engineer own daily average'],
+['Resourcing','Avg Work Per Engineer Per Day','AVERAGEX(VALUES(Resource[Resource]), DIVIDE([Work Order Hours], [Working Days]))'],
+['Resourcing','Avg Non-Working Per Engineer Per Day','AVERAGEX(VALUES(Resource[Resource]), DIVIDE([Available Hours] - [Work Order Hours] - [Travel Hours], [Working Days]))'],
+['Resourcing','Avg Utilisation Per Engineer Per Day','AVERAGEX(VALUES(Resource[Resource]), DIVIDE([Work Order Hours], [Available Hours]))'],
+['Profitability','Revenue','CALCULATE(SUM(\'Work Order Product\'[Total Amount]) + SUM(\'Work Order Service\'[Total Amount]), line status = 690970001)'],
+['Profitability','Labour Cost','CALCULATE(SUM(\'Booking Journal\'[Total Cost]), \'Booking Journal\'[Journal Type] IN {690970000, 690970003})  -- working hours and overtime'],
+['Profitability','Travel Cost','CALCULATE(SUM(\'Booking Journal\'[Total Cost]), \'Booking Journal\'[Journal Type] = 690970002)'],
+['Profitability','Parts Cost','CALCULATE(SUM(\'Work Order Product\'[Total Cost]), \'Work Order Product\'[Line Status] = 690970001)'],
+['Profitability','Other Service Cost','CALCULATE(SUM(\'Work Order Service\'[Total Cost]), line status = 690970001, service type is not labour)  -- 0 when a switch selects journal labour only'],
+['Profitability','Total Cost','[Labour Cost] + [Travel Cost] + [Parts Cost] + [Other Service Cost]'],
+['Profitability','Gross Profit','[Revenue] - [Total Cost]'],
+['Profitability','Gross Margin %','DIVIDE([Gross Profit], [Revenue])'],
+['Profitability','Job Profitability %','DIVIDE([Gross Profit], [Revenue]) evaluated for one work order. Shown per job in lists, and on every job in the band chart. Jobs with no revenue show blank, not 0%'],
+['Profitability','Avg Job Profitability %','AVERAGEX(VALUES(\'Work Order\'[Work Order]), [Job Profitability %])  -- each job counts once, so small jobs weigh the same as large ones. Gross Margin % is the weighted figure by value'],
+['Profitability','Jobs On Target %','DIVIDE(COUNTROWS(FILTER(VALUES(\'Work Order\'[Work Order]), [Job Profitability %] >= [Margin Target])), [Completed Work Orders])  -- target is a parameter, default 35%'],
+['Profitability','Loss Making Jobs %','DIVIDE(COUNTROWS(FILTER(VALUES(\'Work Order\'[Work Order]), [Job Profitability %] < 0)), [Completed Work Orders])'],
+['Profitability','Profitability Band','calculated column on the work order: Loss, 0-10%, 10-20%, 20-35%, 35-50%, 50%+  -- drives the band chart'],
+['Profitability','Estimated Margin %','DIVIDE(estimate total amount - estimate total cost, estimate total amount) over the estimate lines'],
+['Profitability','Margin v Estimate (pts)','([Gross Margin %] - [Estimated Margin %]) * 100'],
+['Profitability','Jobs Below Break Even','COUNTROWS(FILTER(VALUES(\'Work Order\'[Work Order]), [Gross Profit] < 0))'],
+['Profitability','Revenue Per Engineer Hour','DIVIDE([Revenue], [Work Order Hours] + [Travel Hours])'],
+['Resourcing','Booked Hours','DIVIDE(SUM(Booking[Duration]), 60)'],
+['Resourcing','Available Hours','working-hours template hours less Time Off hours, per resource and day'],
+['Resourcing','Utilisation %','DIVIDE([Booked Hours], [Available Hours])'],
+['Resourcing','Travel Share %','DIVIDE(SUM(Booking[Actual Travel Duration]), SUM(Booking[Duration]))'],
+['Resourcing','Skill Gaps','Resource requirements whose characteristics have no resource at the required proficiency in the territory'],
+['Agreements','Active Agreements','CALCULATE(COUNTROWS(Agreement), Agreement[System Status] = 690970001)'],
+['Agreements','Expiring In 90 Days','CALCULATE([Active Agreements], Agreement[End Date] <= TODAY()+90)'],
+['Agreements','Annual Contract Value','SUMX(\'Agreement Invoice\', [Quantity] * [Unit Amount]) for the next 12 months of invoice dates'],
+['Agreements','Visits On Time %','DIVIDE(generated work orders for visits due to date, visits due to date)'],
+['Sales','Open Pipeline','CALCULATE(SUM(Opportunity[Estimated Value]), Opportunity[State] = 0)'],
+['Sales','Win Rate','DIVIDE(won value, won value + lost value)'],
+['Sales','Work Order Revenue','SUM(\'Work Order\'[Total Amount]) over the date range'],
+['Sales','Gross Margin %','DIVIDE([Work Order Revenue] - [Work Order Cost], [Work Order Revenue])'],
+['Stock','Units On Hand','SUM(Stock[Qty On Hand])'],
+['Stock','Units Available','SUM(Stock[Qty Available])'],
+['Stock','Units Needed (future work orders)','CALCULATE(SUM(\'Work Order Product\'[Estimate Quantity]), \'Work Order\'[System Status] IN {690970000,690970001,690970002}, \'Work Order Product\'[Line Status] = 690970000)'],
+['Stock','Stock Cover','DIVIDE([Units Available] + SUM(\'Purchase Order Line\'[Quantity]) pending, [Units Needed (future work orders)])'],
+['Stock','Stock Value','SUMX(Stock, Stock[Qty On Hand] * RELATED(Product[Current Cost]))'],
+['Returns','Open RMAs','CALCULATE(COUNTROWS(RMA), RMA[System Status] = 690970000)'],
+['Returns','Open RTVs','CALCULATE(COUNTROWS(RTV), RTV[System Status] IN {690970000,690970001,690970002})'],
+['Returns','Days RMA To Receipt','AVERAGEX of (receipt date less date requested) for RMAs with status 690970002']
+];
+document.getElementById('meas').innerHTML='<tr><th>Folder</th><th>Measure</th><th>Logic</th></tr>'+M.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td><code>${r[2].replace(/</g,'&lt;')}</code></td></tr>`).join('');
+
+// ---------------- diagram ----------------
+(function(){
+  const W=1200,H=480,bw=130,bh=34;
+  const dims=['Date','Business Unit','Organisational Unit','Territory','Account','Product','Warehouse','Resource','Work Order Type','Priority'];
+  const bridge='Resource Territory';
+  const facts=['Work Order','Booking','Timestamp','Journal','WO Product','WO Service','Opportunity','Quote','Agreement','Agreement Visit','Stock','PO Line','Resource Skill','RMA','RTV'];
+  const pos={};
+  dims.forEach((d,i)=>pos[d]={x:20+i*(bw+8),y:20,k:'d'});
+  facts.forEach((f,i)=>pos[f]={x:20+(i%8)*(bw+14),y:i<8?270:390,k:'f'});
+  pos[bridge]={x:20+7*(bw+8)+20,y:130,k:'b'};
+  const L=[['Work Order','Account'],['Work Order','Territory'],['Work Order','Work Order Type'],['Work Order','Priority'],['Work Order','Business Unit'],['Work Order','Organisational Unit'],['Work Order','Date'],['Booking','Work Order'],['Booking','Resource'],['Booking','Date'],['Timestamp','Booking'],['Journal','Booking'],['WO Product','Work Order'],['WO Product','Product'],['WO Product','Warehouse'],['WO Service','Work Order'],['Opportunity','Account'],['Opportunity','Business Unit'],['Quote','Opportunity'],['Agreement','Account'],['Agreement','Territory'],['Agreement','Business Unit'],['Agreement Visit','Agreement'],['Stock','Product'],['Stock','Warehouse'],['PO Line','Product'],['Resource','Organisational Unit'],['Resource Skill','Resource'],['RMA','Work Order'],['RMA','Product'],['RTV','Work Order'],['RTV','Product'],['RTV','Warehouse'],[bridge,'Territory'],[bridge,'Resource']];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Star schema: facts in the lower rows, dimensions across the top">`;
+  L.forEach(([a,b])=>{const p=pos[a],q=pos[b];if(!p||!q)return;
+    const x1=p.x+bw/2,y1=p.y+(p.y>q.y?0:bh),x2=q.x+bw/2,y2=q.y+(q.y>p.y?0:bh);
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D2D2D2" stroke-width="1.2"/>`});
+  Object.entries(pos).forEach(([n,p])=>{
+    const fill=p.k==='f'?'#2D2E35':p.k==='d'?'#F8A1B1':'#FFFFFF',tc=p.k==='f'?'#FFFFFF':'#2D2E35',st=p.k==='b'?'#2D2E35':'none';
+    s+=`<rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="8" fill="${fill}" stroke="${st}" stroke-width="1.5"/><text x="${p.x+bw/2}" y="${p.y+bh/2+4}" font-size="11" font-weight="600" text-anchor="middle" fill="${tc}">${n}</text>`});
+  s+='</svg>';
+  document.getElementById('diagram').innerHTML=s;
+})();
+</script>
+</body>
+</html>

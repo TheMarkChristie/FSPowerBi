@@ -1,0 +1,47 @@
+table 'RTV Line'
+	lineageTag: ebed7b9c-9d5b-5b4a-a5a4-eb020dfa3401
+
+	column 'RTV Line Id'
+		dataType: string
+		isHidden
+		lineageTag: a85cb165-ddaf-50b9-af88-7a4844eaef6c
+		summarizeBy: none
+		sourceColumn: RTV Line Id
+
+	column 'RTV Id'
+		dataType: string
+		isHidden
+		lineageTag: e94e714b-c1e2-5a44-b365-b907cacf26f3
+		summarizeBy: none
+		sourceColumn: RTV Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: e2bf1e1f-197b-5869-8902-d538bafac307
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column Quantity
+		dataType: double
+		lineageTag: a22d1dfe-3082-5155-aa8f-34e327fea083
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'Warehouse Id'
+		dataType: string
+		isHidden
+		lineageTag: fde9266f-f4cb-53ea-a118-89ad472d403a
+		summarizeBy: none
+		sourceColumn: Warehouse Id
+
+	partition 'RTV Line' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_rtvproducts?$select=msdyn_rtvproductid,_msdyn_rtv_value,_msdyn_product_value,msdyn_quantity,_msdyn_warehouse_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_rtvproductid", "_msdyn_rtv_value", "_msdyn_product_value", "msdyn_quantity", "_msdyn_warehouse_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_rtvproductid", "RTV Line Id"}, {"_msdyn_rtv_value", "RTV Id"}, {"_msdyn_product_value", "Product Id"}, {"msdyn_quantity", "Quantity"}, {"_msdyn_warehouse_value", "Warehouse Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"RTV Line Id", type text}, {"RTV Id", type text}, {"Product Id", type text}, {"Quantity", type number}, {"Warehouse Id", type text}})
+			in
+			    Typed

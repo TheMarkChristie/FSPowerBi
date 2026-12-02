@@ -1,0 +1,71 @@
+table 'Agreement Visit'
+	lineageTag: c81c13ed-2abb-53e4-b673-fa2b68a6f55e
+
+	column 'Visit Id'
+		dataType: string
+		isHidden
+		lineageTag: 994591ab-16f8-5919-8782-a99bb37bd10b
+		summarizeBy: none
+		sourceColumn: Visit Id
+
+	column 'Agreement Id'
+		dataType: string
+		isHidden
+		lineageTag: 23c0d098-27d5-53b6-bbcc-06a2524e9ec3
+		summarizeBy: none
+		sourceColumn: Agreement Id
+
+	column 'Visit Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 7a4a68e4-5703-5f02-800a-828860710fed
+		summarizeBy: none
+		sourceColumn: Visit Date
+
+	column 'Visit Status'
+		dataType: int64
+		isHidden
+		lineageTag: 2145f1ee-ee05-530e-a282-f33d5099b9c9
+		summarizeBy: none
+		sourceColumn: Visit Status
+
+	column 'Work Order Id'
+		dataType: string
+		isHidden
+		lineageTag: 220acd82-9059-5938-a7b4-1804821d6072
+		summarizeBy: none
+		sourceColumn: Work Order Id
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: 8e8813a4-d4e0-516b-89ce-9678a2a7ab3b
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column 'Visit Date Key'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 7fea8cf4-9e31-590c-89d6-cb86bc4b463b
+		summarizeBy: none
+		sourceColumn: Visit Date Key
+
+	column 'Visit Status Label'
+		dataType: string
+		lineageTag: 6aea6f91-1f61-5b99-ae12-c8d382fb8212
+		summarizeBy: none
+		sourceColumn: Visit Status Label
+
+	partition 'Agreement Visit' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_agreementbookingdates?$select=msdyn_agreementbookingdateid,_msdyn_agreement_value,msdyn_bookingdate,msdyn_status,_msdyn_workorder_value,_msdyn_resource_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_agreementbookingdateid", "_msdyn_agreement_value", "msdyn_bookingdate", "msdyn_status", "_msdyn_workorder_value", "_msdyn_resource_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_agreementbookingdateid", "Visit Id"}, {"_msdyn_agreement_value", "Agreement Id"}, {"msdyn_bookingdate", "Visit Date"}, {"msdyn_status", "Visit Status"}, {"_msdyn_workorder_value", "Work Order Id"}, {"_msdyn_resource_value", "Resource Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Visit Id", type text}, {"Agreement Id", type text}, {"Visit Date", type datetime}, {"Visit Status", Int64.Type}, {"Work Order Id", type text}, {"Resource Id", type text}}),
+			    KeyVisitDateKey = Table.AddColumn(Typed, "Visit Date Key", each Date.From([Visit Date]), type date),
+			    LabelVisitStatus = Table.AddColumn(KeyVisitDateKey, "Visit Status Label", each if [Visit Status] = null then null else Record.FieldOrDefault([#"690970000" = "Active", #"690970001" = "Processed", #"690970002" = "Canceled"], Text.From([Visit Status]), "Other"), type text)
+			in
+			    LabelVisitStatus

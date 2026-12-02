@@ -1,0 +1,68 @@
+table 'Purchase Order Line'
+	lineageTag: 7d0bde81-8223-5e4b-b4d9-51943d17263a
+
+	column 'PO Line Id'
+		dataType: string
+		isHidden
+		lineageTag: 121b5b99-e50d-5a6f-9b02-76e2a8470919
+		summarizeBy: none
+		sourceColumn: PO Line Id
+
+	column 'Purchase Order Id'
+		dataType: string
+		isHidden
+		lineageTag: ecd2525d-21e3-5870-a54c-f9e1ebfc7ce2
+		summarizeBy: none
+		sourceColumn: Purchase Order Id
+
+	column 'Product Id'
+		dataType: string
+		isHidden
+		lineageTag: a5ad788b-d0fc-52c5-80b6-4a9782f36a50
+		summarizeBy: none
+		sourceColumn: Product Id
+
+	column Quantity
+		dataType: double
+		lineageTag: 445b7997-f97e-5040-9f01-04c5667a938d
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'Item Status'
+		dataType: int64
+		isHidden
+		lineageTag: 591e114c-ab51-59ea-ac3e-a2526180d5aa
+		summarizeBy: none
+		sourceColumn: Item Status
+
+	column 'Date Expected'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 1c6da7c4-a679-5689-b260-95845a098a3f
+		summarizeBy: none
+		sourceColumn: Date Expected
+
+	column 'Unit Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: d06ff27c-4910-5316-bda5-8e824121bc8f
+		summarizeBy: none
+		sourceColumn: Unit Cost
+
+	column 'Item Status Label'
+		dataType: string
+		lineageTag: 044f2803-d757-5559-b749-2475008b73f3
+		summarizeBy: none
+		sourceColumn: Item Status Label
+
+	partition 'Purchase Order Line' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_purchaseorderproducts?$select=msdyn_purchaseorderproductid,_msdyn_purchaseorder_value,_msdyn_product_value,msdyn_quantity,msdyn_itemstatus,msdyn_dateexpected,msdyn_unitcost", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_purchaseorderproductid", "_msdyn_purchaseorder_value", "_msdyn_product_value", "msdyn_quantity", "msdyn_itemstatus", "msdyn_dateexpected", "msdyn_unitcost"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_purchaseorderproductid", "PO Line Id"}, {"_msdyn_purchaseorder_value", "Purchase Order Id"}, {"_msdyn_product_value", "Product Id"}, {"msdyn_quantity", "Quantity"}, {"msdyn_itemstatus", "Item Status"}, {"msdyn_dateexpected", "Date Expected"}, {"msdyn_unitcost", "Unit Cost"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"PO Line Id", type text}, {"Purchase Order Id", type text}, {"Product Id", type text}, {"Quantity", type number}, {"Item Status", Int64.Type}, {"Date Expected", type datetime}, {"Unit Cost", Currency.Type}}),
+			    LabelItemStatus = Table.AddColumn(Typed, "Item Status Label", each if [Item Status] = null then null else Record.FieldOrDefault([#"690970000" = "Pending", #"690970001" = "Received", #"690970002" = "Canceled"], Text.From([Item Status]), "Other"), type text)
+			in
+			    LabelItemStatus

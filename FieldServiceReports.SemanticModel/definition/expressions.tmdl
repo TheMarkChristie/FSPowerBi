@@ -1,0 +1,8 @@
+expression EnvironmentUrl = "https://yourorg.crm.dynamics.com" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 8360de52-0612-5edf-96ec-0b15d7abb951
+
+expression EnvironmentHost = Text.BeforeDelimiter(Text.Replace(Text.Replace(Text.Trim(EnvironmentUrl), "https://", ""), "http://", "") & "/", "/")
+	lineageTag: 206e31f7-13e8-5669-b876-4a18b729aa81
+
+expression ApiBase = "https://" & EnvironmentHost & "/api/data/v9.2/"
+	lineageTag: 38d46c66-7f17-5669-9fbc-61218bfe3ab5

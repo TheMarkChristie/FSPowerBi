@@ -1,0 +1,118 @@
+table Opportunity
+	lineageTag: 1a244ff0-e8df-5586-8b86-d06c9fd000de
+
+	column 'Opportunity Id'
+		dataType: string
+		isHidden
+		lineageTag: 2b9a9ad6-f611-5fc8-aeb7-0482705ad33f
+		summarizeBy: none
+		sourceColumn: Opportunity Id
+
+	column Opportunity
+		dataType: string
+		lineageTag: bdc50d2e-5456-5b16-908c-9ff68e69c3c6
+		summarizeBy: none
+		sourceColumn: Opportunity
+
+	column 'Account Id'
+		dataType: string
+		isHidden
+		lineageTag: 61e638bb-0aa6-5258-8769-82629f2ad010
+		summarizeBy: none
+		sourceColumn: Account Id
+
+	column 'Estimated Value'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: b43e1978-4406-5825-aa9c-812060580d88
+		summarizeBy: none
+		sourceColumn: Estimated Value
+
+	column 'Actual Value'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 6c73b031-3d93-5e47-a415-e419197b58dd
+		summarizeBy: none
+		sourceColumn: Actual Value
+
+	column 'Estimated Close Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 990cb876-31cc-5293-8421-40426cdcbdb5
+		summarizeBy: none
+		sourceColumn: Estimated Close Date
+
+	column 'Actual Close Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: ac0d8272-03cb-510d-9a37-82de1e4b741c
+		summarizeBy: none
+		sourceColumn: Actual Close Date
+
+	column 'Sales Stage'
+		dataType: string
+		lineageTag: 910ebccd-f83e-50d3-98af-7b4bc519b655
+		summarizeBy: none
+		sourceColumn: Sales Stage
+
+	column State
+		dataType: int64
+		isHidden
+		lineageTag: c6ef66f5-985d-5eef-a5d2-14fedd086614
+		summarizeBy: none
+		sourceColumn: State
+
+	column 'Status Reason'
+		dataType: int64
+		isHidden
+		lineageTag: 5b5b26bf-65a7-5e7c-89c5-a6ef47f71f4b
+		summarizeBy: none
+		sourceColumn: Status Reason
+
+	column 'Business Unit Id'
+		dataType: string
+		isHidden
+		lineageTag: a7d8c1bd-5201-57ee-bf3f-93d0675d402d
+		summarizeBy: none
+		sourceColumn: Business Unit Id
+
+	column 'Created On'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: c89eb258-08ce-5057-a811-987071c3a72a
+		summarizeBy: none
+		sourceColumn: Created On
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 2703f416-8302-5b74-af60-27aa90492a3a
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'State Label'
+		dataType: string
+		lineageTag: 24850192-94b5-5e1f-9894-0263f0047e74
+		summarizeBy: none
+		sourceColumn: State Label
+
+	column 'Status Reason Label'
+		dataType: string
+		lineageTag: 8b0f92d0-e270-5143-af06-26a45f495881
+		summarizeBy: none
+		sourceColumn: Status Reason Label
+
+	partition Opportunity = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "opportunities?$select=opportunityid,name,_customerid_value,estimatedvalue,actualvalue,estimatedclosedate,actualclosedate,stepname,statecode,statuscode,_owningbusinessunit_value,createdon", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"opportunityid", "name", "_customerid_value", "estimatedvalue", "actualvalue", "estimatedclosedate", "actualclosedate", "stepname", "statecode", "statuscode", "_owningbusinessunit_value", "createdon"}),
+			    Renamed = Table.RenameColumns(Selected, {{"opportunityid", "Opportunity Id"}, {"name", "Opportunity"}, {"_customerid_value", "Account Id"}, {"estimatedvalue", "Estimated Value"}, {"actualvalue", "Actual Value"}, {"estimatedclosedate", "Estimated Close Date"}, {"actualclosedate", "Actual Close Date"}, {"stepname", "Sales Stage"}, {"statecode", "State"}, {"statuscode", "Status Reason"}, {"_owningbusinessunit_value", "Business Unit Id"}, {"createdon", "Created On"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Opportunity Id", type text}, {"Opportunity", type text}, {"Account Id", type text}, {"Estimated Value", Currency.Type}, {"Actual Value", Currency.Type}, {"Estimated Close Date", type datetime}, {"Actual Close Date", type datetime}, {"Sales Stage", type text}, {"State", Int64.Type}, {"Status Reason", Int64.Type}, {"Business Unit Id", type text}, {"Created On", type datetime}}),
+			    KeyCreatedDate = Table.AddColumn(Typed, "Created Date", each Date.From([Created On]), type date),
+			    LabelState = Table.AddColumn(KeyCreatedDate, "State Label", each if [State] = null then null else Record.FieldOrDefault([#"0" = "Open", #"1" = "Won", #"2" = "Lost"], Text.From([State]), "Other"), type text),
+			    LabelStatusReason = Table.AddColumn(LabelState, "Status Reason Label", each if [Status Reason] = null then null else Record.FieldOrDefault([#"1" = "In Progress", #"2" = "On Hold", #"3" = "Won", #"4" = "Canceled", #"5" = "Out-Sold"], Text.From([Status Reason]), "Other"), type text)
+			in
+			    LabelStatusReason

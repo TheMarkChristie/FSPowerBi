@@ -1,0 +1,61 @@
+table 'Agreement Invoice Date'
+	lineageTag: 5941e9db-5261-5d47-828c-238c16cab156
+
+	column 'Invoice Date Id'
+		dataType: string
+		isHidden
+		lineageTag: ccc67091-dab3-5133-a50e-cbce5cfc264c
+		summarizeBy: none
+		sourceColumn: Invoice Date Id
+
+	column 'Agreement Id'
+		dataType: string
+		isHidden
+		lineageTag: 3e0034b3-e471-560c-b333-8cba4804c2c6
+		summarizeBy: none
+		sourceColumn: Agreement Id
+
+	column 'Invoice Setup Id'
+		dataType: string
+		isHidden
+		lineageTag: 87233b52-d77b-5972-ad5c-8c39d3a61511
+		summarizeBy: none
+		sourceColumn: Invoice Setup Id
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 644265fc-f1ab-5006-b83b-f57b9e265711
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+	column 'Invoice Date Key'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: e071dab4-1098-5da9-856e-74fb15f2c2f4
+		summarizeBy: none
+		sourceColumn: Invoice Date Key
+
+	column 'Invoice Value'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 7cd5e85b-8c6b-53c4-820a-d7a2a5e526da
+		summarizeBy: none
+		sourceColumn: Invoice Value
+
+	partition 'Agreement Invoice Date' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_agreementinvoicedates?$select=msdyn_agreementinvoicedateid,_msdyn_agreement_value,_msdyn_invoicesetup_value,msdyn_invoicedate", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_agreementinvoicedateid", "_msdyn_agreement_value", "_msdyn_invoicesetup_value", "msdyn_invoicedate"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_agreementinvoicedateid", "Invoice Date Id"}, {"_msdyn_agreement_value", "Agreement Id"}, {"_msdyn_invoicesetup_value", "Invoice Setup Id"}, {"msdyn_invoicedate", "Invoice Date"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Invoice Date Id", type text}, {"Agreement Id", type text}, {"Invoice Setup Id", type text}, {"Invoice Date", type datetime}}),
+			    InvoiceLines = Table.AddColumn(Table.TransformColumnTypes(Table.RenameColumns(Table.SelectColumns(OData.Feed(ApiBase & "msdyn_agreementinvoiceproducts?$select=_msdyn_agreementinvoicesetup_value,msdyn_quantity,msdyn_unitamount", null, [Implementation = "2.0"]), {"_msdyn_agreementinvoicesetup_value", "msdyn_quantity", "msdyn_unitamount"}), {{"_msdyn_agreementinvoicesetup_value", "msdyn_agreementinvoicesetup"}}), {{"msdyn_agreementinvoicesetup", type text}, {"msdyn_quantity", type number}, {"msdyn_unitamount", type number}}), "Line Value", each (if [msdyn_quantity] = null then 0 else [msdyn_quantity]) * (if [msdyn_unitamount] = null then 0 else [msdyn_unitamount]), type number),
+			    InvoiceValue = Table.RenameColumns(Table.Group(InvoiceLines, {"msdyn_agreementinvoicesetup"}, {{"Invoice Value", each List.Sum([Line Value]), type nullable number}}), {{"msdyn_agreementinvoicesetup", "Invoice Setup Id"}}),
+			    InvoiceJoin = Table.NestedJoin(Typed, {"Invoice Setup Id"}, InvoiceValue, {"Invoice Setup Id"}, "i", JoinKind.LeftOuter),
+			    InvoiceExpand = Table.ExpandTableColumn(InvoiceJoin, "i", {"Invoice Value"}),
+			    KeyInvoiceDateKey = Table.AddColumn(InvoiceExpand, "Invoice Date Key", each Date.From([Invoice Date]), type date)
+			in
+			    KeyInvoiceDateKey

@@ -1,0 +1,88 @@
+table 'Booking Journal'
+	lineageTag: ea5d5d7a-1b5a-5a1d-9c25-3945296ddc04
+
+	column 'Journal Id'
+		dataType: string
+		isHidden
+		lineageTag: 9a00a709-5c4b-5bad-b5a4-fb03aa114c3c
+		summarizeBy: none
+		sourceColumn: Journal Id
+
+	column 'Booking Id'
+		dataType: string
+		isHidden
+		lineageTag: c64c8b80-4ec4-55bb-a5e5-626b4086a592
+		summarizeBy: none
+		sourceColumn: Booking Id
+
+	column 'Journal Type'
+		dataType: int64
+		isHidden
+		lineageTag: 6f04cf75-7b8e-513d-8fd2-ed95a327c2bf
+		summarizeBy: none
+		sourceColumn: Journal Type
+
+	column Start
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: e1d259cf-a69c-5e64-8392-37902f5d299a
+		summarizeBy: none
+		sourceColumn: Start
+
+	column End
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 9d083365-0e2b-5e80-a2e5-41bf93d7ae67
+		summarizeBy: none
+		sourceColumn: End
+
+	column Duration
+		dataType: int64
+		lineageTag: 1d086b26-fca7-5cf5-9866-b3f77137064d
+		summarizeBy: none
+		sourceColumn: Duration
+
+	column 'Unit Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 2840c19f-a926-5b69-9de5-cf0c9429172c
+		summarizeBy: none
+		sourceColumn: Unit Cost
+
+	column 'Total Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 4aa05c7f-6173-5b2d-8d2c-f3e56baaf1fa
+		summarizeBy: none
+		sourceColumn: Total Cost
+
+	column 'Additional Cost'
+		dataType: decimal
+		formatString: "£"#,0.00
+		lineageTag: 3e3ce32f-9f91-5477-a7a4-d8f97ad85e0f
+		summarizeBy: none
+		sourceColumn: Additional Cost
+
+	column Billable
+		dataType: boolean
+		lineageTag: 39779c42-7977-5e09-91aa-8246d5783da5
+		summarizeBy: none
+		sourceColumn: Billable
+
+	column 'Journal Type Label'
+		dataType: string
+		lineageTag: 9f085ea9-1189-5209-8b32-f51c4fed7a9a
+		summarizeBy: none
+		sourceColumn: Journal Type Label
+
+	partition 'Booking Journal' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_bookingjournals?$select=msdyn_bookingjournalid,_msdyn_booking_value,msdyn_journaltype,msdyn_starttime,msdyn_endtime,msdyn_duration,msdyn_unitcost,msdyn_totalcost,msdyn_additionalcost,msdyn_billable", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_bookingjournalid", "_msdyn_booking_value", "msdyn_journaltype", "msdyn_starttime", "msdyn_endtime", "msdyn_duration", "msdyn_unitcost", "msdyn_totalcost", "msdyn_additionalcost", "msdyn_billable"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_bookingjournalid", "Journal Id"}, {"_msdyn_booking_value", "Booking Id"}, {"msdyn_journaltype", "Journal Type"}, {"msdyn_starttime", "Start"}, {"msdyn_endtime", "End"}, {"msdyn_duration", "Duration"}, {"msdyn_unitcost", "Unit Cost"}, {"msdyn_totalcost", "Total Cost"}, {"msdyn_additionalcost", "Additional Cost"}, {"msdyn_billable", "Billable"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Journal Id", type text}, {"Booking Id", type text}, {"Journal Type", Int64.Type}, {"Start", type datetime}, {"End", type datetime}, {"Duration", Int64.Type}, {"Unit Cost", Currency.Type}, {"Total Cost", Currency.Type}, {"Additional Cost", Currency.Type}, {"Billable", type logical}}),
+			    LabelJournalType = Table.AddColumn(Typed, "Journal Type Label", each if [Journal Type] = null then null else Record.FieldOrDefault([#"690970000" = "Working Hours", #"690970001" = "Break", #"690970002" = "Travel", #"690970003" = "Overtime", #"690970004" = "Business Closure"], Text.From([Journal Type]), "Other"), type text)
+			in
+			    LabelJournalType

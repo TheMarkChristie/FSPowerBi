@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "tblRtv",
+  "position": {
+    "x": 646,
+    "y": 758,
+    "z": 15900,
+    "height": 190,
+    "width": 618,
+    "tabOrder": 15900
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RTV"
+                    }
+                  },
+                  "Property": "RTV"
+                }
+              },
+              "queryRef": "RTV.RTV",
+              "nativeQueryRef": "RTV"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vendor"
+                    }
+                  },
+                  "Property": "Vendor"
+                }
+              },
+              "queryRef": "Vendor.Vendor",
+              "nativeQueryRef": "Vendor"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RTV"
+                    }
+                  },
+                  "Property": "System Status Label"
+                }
+              },
+              "queryRef": "RTV.System Status Label",
+              "nativeQueryRef": "System Status Label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RTV"
+                    }
+                  },
+                  "Property": "Total Amount"
+                }
+              },
+              "queryRef": "RTV.Total Amount",
+              "nativeQueryRef": "Total Amount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RTV"
+                    }
+                  },
+                  "Property": "Return Date"
+                }
+              },
+              "queryRef": "RTV.Return Date",
+              "nativeQueryRef": "Return Date"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'RTVs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,41 @@
+table 'Resource Skill'
+	lineageTag: 2f5f5222-97e4-5c20-83f4-31ed4f9eed78
+
+	column 'Skill Id'
+		dataType: string
+		isHidden
+		lineageTag: 206843e4-fc9f-5d18-8804-20bb92b62183
+		summarizeBy: none
+		sourceColumn: Skill Id
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: f1bad16b-2f27-54ef-b054-43670b7629c0
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column 'Characteristic Id'
+		dataType: string
+		isHidden
+		lineageTag: 4a1f3f23-4f56-58d1-92cc-18d100dc601c
+		summarizeBy: none
+		sourceColumn: Characteristic Id
+
+	column 'Rating Value Id'
+		dataType: string
+		isHidden
+		lineageTag: 4d5b6598-66d1-5e4f-b3ef-5b966f046bef
+		summarizeBy: none
+		sourceColumn: Rating Value Id
+
+	partition 'Resource Skill' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "bookableresourcecharacteristics?$select=bookableresourcecharacteristicid,_resource_value,_characteristic_value,_ratingvalue_value", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"bookableresourcecharacteristicid", "_resource_value", "_characteristic_value", "_ratingvalue_value"}),
+			    Renamed = Table.RenameColumns(Selected, {{"bookableresourcecharacteristicid", "Skill Id"}, {"_resource_value", "Resource Id"}, {"_characteristic_value", "Characteristic Id"}, {"_ratingvalue_value", "Rating Value Id"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Skill Id", type text}, {"Resource Id", type text}, {"Characteristic Id", type text}, {"Rating Value Id", type text}})
+			in
+			    Typed

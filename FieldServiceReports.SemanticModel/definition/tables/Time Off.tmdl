@@ -1,0 +1,59 @@
+table 'Time Off'
+	lineageTag: 58699067-0a07-5900-b93a-c297558a6a4b
+
+	column 'Time Off Id'
+		dataType: string
+		isHidden
+		lineageTag: 73cc745d-19c4-583f-8c83-72968e5f74c0
+		summarizeBy: none
+		sourceColumn: Time Off Id
+
+	column 'Resource Id'
+		dataType: string
+		isHidden
+		lineageTag: b02d4cb6-c490-5ebd-a623-0391362cc559
+		summarizeBy: none
+		sourceColumn: Resource Id
+
+	column Start
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 7f3582bb-1c83-5356-9fa9-d6eae5de8385
+		summarizeBy: none
+		sourceColumn: Start
+
+	column End
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: d5672c14-286f-5103-9ee7-6690d7dabc93
+		summarizeBy: none
+		sourceColumn: End
+
+	column Duration
+		dataType: int64
+		lineageTag: 0b86f1e6-71e8-59fd-a5f5-a49839ef7286
+		summarizeBy: none
+		sourceColumn: Duration
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 41423edc-a023-5156-a4f9-44cc9537d1b2
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	partition 'Time Off' = m
+		mode: import
+		source =
+			let
+			    Raw = OData.Feed(ApiBase & "msdyn_timeoffrequests?$select=msdyn_timeoffrequestid,_msdyn_resource_value,msdyn_starttime,msdyn_endtime,msdyn_duration", null, [Implementation = "2.0"]),
+			    Selected = Table.SelectColumns(Raw, {"msdyn_timeoffrequestid", "_msdyn_resource_value", "msdyn_starttime", "msdyn_endtime", "msdyn_duration"}),
+			    Renamed = Table.RenameColumns(Selected, {{"msdyn_timeoffrequestid", "Time Off Id"}, {"_msdyn_resource_value", "Resource Id"}, {"msdyn_starttime", "Start"}, {"msdyn_endtime", "End"}, {"msdyn_duration", "Duration"}}),
+			    Typed = Table.TransformColumnTypes(Renamed, {{"Time Off Id", type text}, {"Resource Id", type text}, {"Start", type datetime}, {"End", type datetime}, {"Duration", Int64.Type}}),
+			    TimeOffMinutes = Table.AddColumn(Typed, "Duration Minutes", each if [Start] = null or [End] = null then [Duration] else if Date.From([Start]) = Date.From([End]) then Number.Min(Duration.TotalMinutes([End] - [Start]), 450) else List.Count(List.Select(List.Dates(Date.From([Start]), Duration.Days(Date.From([End]) - Date.From([Start])) + 1, #duration(1, 0, 0, 0)), each Date.DayOfWeek(_, Day.Monday) < 5)) * 450, Int64.Type),
+			    TimeOffDropOld = Table.RemoveColumns(TimeOffMinutes, {"Duration"}),
+			    TimeOffRename = Table.RenameColumns(TimeOffDropOld, {{"Duration Minutes", "Duration"}}),
+			    KeyStartDate = Table.AddColumn(TimeOffRename, "Start Date", each Date.From([Start]), type date)
+			in
+			    KeyStartDate
